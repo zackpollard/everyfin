@@ -167,6 +167,7 @@ class _LineMouseState extends State<LineMouse> {
     return Reachable(
       hands: _hands!,
       isWide: true,
+      isLine: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (event) {

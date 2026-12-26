@@ -19,7 +19,13 @@ void main() {
   late Hands hands;
   late List<String> pressed;
 
-  Future<void> show(WidgetTester tester, List<_Thing> things, {double scale = 1, Widget? above}) async {
+  Future<void> show(
+    WidgetTester tester,
+    List<_Thing> things, {
+    double scale = 1,
+    Widget? above,
+    bool isLine = false,
+  }) async {
     hands = Hands(inHand);
     pressed = [];
     await tester.pumpWidget(
@@ -38,6 +44,7 @@ void main() {
                     child: Reachable(
                       hands: hands,
                       isWide: isWide,
+                      isLine: isLine,
                       child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => pressed.add(name)),
                     ),
                   ),
@@ -67,6 +74,14 @@ void main() {
         expect(pressed, [if (isHit) 'small']);
       });
     }
+
+    testWidgets('has the outer half of the mark at each end of a line', (tester) async {
+      await show(tester, const [(name: 'line', place: Rect.fromLTWH(100, 100, 200, 60), isWide: true)], isLine: true);
+      for (final x in [75.0, 77.0, 323.0, 325.0]) {
+        await tester.tapAt(Offset(x, 130));
+      }
+      expect(pressed, ['line', 'line']);
+    });
 
     testWidgets('presses the closest one', (tester) async {
       await show(tester, const [_small, (name: 'other', place: Rect.fromLTWH(130, 100, 20, 60), isWide: true)]);

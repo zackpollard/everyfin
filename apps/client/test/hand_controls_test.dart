@@ -422,6 +422,24 @@ void main() {
       await ctx.finish();
     });
 
+    for (final (name, position, side) in const [
+      ('beginning', Duration.zero, -1),
+      ('end', Duration(minutes: 29, seconds: 55), 1),
+    ]) {
+      testWidgets('a mark at the $name is taken hold of from its outer half as well', (tester) async {
+        final ctx = await watch(tester, phone: _lying);
+        ctx.platform.player.sessions.last.position = position;
+        await ctx.settle();
+        final line = tester.getRect(find.byType(TimelineTrack));
+        final mark = side < 0 ? line.centerLeft : line.centerRight;
+        await ctx.fingers.pull(mark + Offset(side * 14, 0), line.center);
+        await ctx.settle();
+
+        expect(ctx.platform.player.sessions.last.log.last, 'seek 900');
+        await ctx.finish();
+      });
+    }
+
     testWidgets('a finger that comes back to where it began changes nothing, and feels that', (tester) async {
       final felt = feel(tester);
       final ctx = await watch(tester, phone: _lying);
