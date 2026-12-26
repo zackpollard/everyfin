@@ -20,7 +20,6 @@ class Hand(
     private val castSearch = CastSearch(app, messenger)
     private val codeReader = if (hasCamera(app)) CodeReader(app, front, textures, messenger) else null
     private val pictureChooser = PictureChooser(app, front, messenger)
-    val links = Links(messenger)
     private val smallWindow = if (hasSmallWindow(app)) SmallWindow(front, picture, messenger) else null
 
     /** A page has come or gone. */

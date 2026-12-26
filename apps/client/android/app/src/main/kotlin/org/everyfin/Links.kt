@@ -6,8 +6,8 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Addresses of ours that another app opens in this one, such as the camera of the phone with the code of a TV. Which ones those are
- * is in the manifest. The names are those of `host_links.dart`.
+ * Addresses of ours that another app opens in this one, such as the camera of a phone with the code of a TV, or the start page of a TV
+ * with a title. Which ones those are is in the manifest. The names are those of `host_links.dart`.
  */
 class Links(messenger: BinaryMessenger) : MethodChannel.MethodCallHandler {
     private val channel = MethodChannel(messenger, "client/links").also { it.setMethodCallHandler(this) }

@@ -157,7 +157,7 @@ class AndroidPlatform implements ClientPlatform {
   PictureChooser? get pictureChooser => isNear && !_isInCar ? const HostPictureChooser(hidesApp: true) : null;
 
   @override
-  late final AppLinks? links = _hand == null ? null : HostLinks();
+  final AppLinks links = HostLinks();
 
   @override
   Car? get car => _car;

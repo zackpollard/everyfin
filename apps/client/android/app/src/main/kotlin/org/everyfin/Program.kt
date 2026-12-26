@@ -38,6 +38,7 @@ class Program private constructor(private val app: Context, flags: List<String>,
     private val screen = DeviceScreen(app, front, isInHand)
     private val videos = Videos(app, front, screen, picture, blind, receiver, messenger)
     private val installer = Installer(app, front, messenger)
+    private val links = Links(messenger)
 
     /** Null on a TV. A car says itself whether it is parked, and a phone that brings the app to one has to find that out. */
     private val car: CarNews? = when {
@@ -75,7 +76,7 @@ class Program private constructor(private val app: Context, flags: List<String>,
 
     /** What the page was opened with. */
     fun open(intent: Intent) {
-        hand?.links?.open(intent)
+        links.open(intent)
         titles?.open(intent)
     }
 

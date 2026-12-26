@@ -132,6 +132,20 @@ void main() {
     expect(read('kotlin/org/everyfin/Installer.kt'), contains('!isForCarScreen()'), reason: 'an update would lose it');
   });
 
+  test('opens the address of a title, from a browser too', () {
+    final Uri(:scheme, :host) = Uri.parse('${const TitleAddress(serverId: 's1', itemId: 'm1')}');
+    final filter = findAll(
+      r'<intent-filter>([\s\S]*?)</intent-filter>',
+      manifest,
+    ).singleWhere((filter) => filter.contains('<data android:scheme="$scheme" android:host="$host"/>'));
+
+    expect(findAll(r'"android\.intent\.(\w+\.\w+)"', filter), [
+      'action.VIEW',
+      'category.DEFAULT',
+      'category.BROWSABLE',
+    ]);
+  });
+
   test('may ask Android Auto whether there is a car', () {
     final asked = RegExp('CONNECTION = "([^"]+)"').firstMatch(read('kotlin/org/everyfin/CarConnection.kt'))![1]!;
 
