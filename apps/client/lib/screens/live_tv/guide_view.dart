@@ -158,7 +158,7 @@ class _GuideViewState extends State<GuideView> with TickerProviderStateMixin {
       DefaultTextStyle.of(context).style,
       MediaQuery.textScalerOf(context).clamp(maxScaleFactor: GuideMetrics.mostGrowth),
     );
-    _form = GuideForm.on(Room.of(context), isTouched: _platform.atHand.value.touch);
+    _form = GuideForm.on(Room.of(context), isTouched: _isTouched);
     _rowsBelow = WithinEdges.lowerOf(context) / GuideMetrics.rowHeight;
     // How much fits goes by the texts and the edge too.
     _size = null;
@@ -712,7 +712,9 @@ class _GuideViewState extends State<GuideView> with TickerProviderStateMixin {
 
   /// Whether what the highlight is on stands above the guide. With less room than a TV has, the guide needs that for
   /// itself. So it does on a tablet, because fingers have no highlight.
-  bool get _hasBand => Room.of(context).isAmple && !_platform.atHand.value.touch;
+  bool get _hasBand => Room.of(context).isAmple && !_isTouched;
+
+  bool get _isTouched => _platform.atHand.value.touch;
 
   Widget _head() {
     final buttons = ObservePart(_mark, pick: (mark) => mark.start, builder: (_, start) => _buttons(start));
@@ -976,7 +978,14 @@ class _GuideViewState extends State<GuideView> with TickerProviderStateMixin {
       selected: _hasFocus,
       child: CustomPaint(
         key: _boxesKey,
-        painter: GuidePainter(scene: _scene, view: _view, mark: _mark, texts: _texts!, voice: _voice),
+        painter: GuidePainter(
+          scene: _scene,
+          view: _view,
+          mark: _mark,
+          texts: _texts!,
+          voice: _voice,
+          keepsMarksClear: _isTouched,
+        ),
         isComplex: true,
         willChange: _motion.isAnimating,
       ),

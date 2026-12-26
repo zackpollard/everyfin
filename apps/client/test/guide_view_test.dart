@@ -379,26 +379,44 @@ void main() {
     await ctx.finish();
   });
 
-  testWidgets('the dot of one that goes on past the edge stands beside its name', (tester) async {
-    final server = LiveTvServer(tester);
-    final starts = '${server.start.toUtc().add(guideSpan - const Duration(minutes: 20))}';
-    for (final (channel, name) in [(2, 'A'), (3, 'A name that is longer than what is in sight')]) {
-      server.changed['$channel-2'] = {'EndDate': starts};
-      server.changed['$channel-3'] = {'StartDate': starts, 'Name': name, 'TimerId': 't'};
-    }
-    final ctx = await server.open();
+  for (final (what, phone, starts, isCut) in [
+    (
+      'on a phone the name of one that goes on past the edge ends before its dot',
+      const Size(390, 844),
+      const Duration(minutes: 30),
+      true,
+    ),
+    (
+      'on a TV the name of one that goes on past the edge goes on below its dot',
+      null,
+      guideSpan - const Duration(minutes: 20),
+      false,
+    ),
+  ]) {
+    testWidgets(what, (tester) async {
+      final server = LiveTvServer(tester);
+      final time = '${server.start.toUtc().add(starts)}';
+      server.changed['3-${starts.inHours}'] = {'EndDate': time};
+      server.changed['3-${starts.inHours + 1}'] = {
+        'StartDate': time,
+        'Name': 'A name that is longer than what is in sight',
+        'TimerId': 't',
+      };
+      final ctx = await server.open(tab: LiveTvTab.guide, phone: phone);
 
-    final grid = tester.getRect(
-      find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is GuidePainter),
-    );
-    Future<Color> dotOf(int channel) {
-      final top = grid.top + (channel - 1) * GuideMetrics.rowHeight;
-      return ctx.brightestIn(Rect.fromLTRB(grid.right - 24, top + 10, grid.right - 8, top + 24));
-    }
+      final found = find.byWidgetPredicate((widget) => widget is CustomPaint && widget.painter is GuidePainter);
+      final grid = tester.getRect(found);
+      final unit = grid.width / tester.getSize(found).width;
+      final top = grid.top + 2 * GuideMetrics.rowHeight * unit;
+      Future<Color> colourAt(double from, double to) =>
+          ctx.brightestIn(Rect.fromLTRB(grid.right - 24 * unit, top + from * unit, grid.right, top + to * unit));
 
-    expect(await dotOf(3), await dotOf(2));
-    await ctx.finish();
-  });
+      final ground = await colourAt(2, 8);
+      expect(await colourAt(10, 24), isNot(ground), reason: 'the dot');
+      expect(await colourAt(26, 40), isCut ? ground : isNot(ground), reason: 'the name');
+      await ctx.finish();
+    });
+  }
 
   testWidgets('the channel keys turn the page', (tester) async {
     final ctx = await LiveTvServer(tester, channels: 200).open();

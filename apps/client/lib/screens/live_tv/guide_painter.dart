@@ -183,8 +183,14 @@ typedef _Box = ({GuideRow row, GuideCell cell, Rect place});
 /// Programmes as boxes along a time line, one row for each channel. One painter for all of them,
 /// because hundreds of widgets that move are too much for a TV.
 class GuidePainter extends CustomPainter {
-  GuidePainter({required this.scene, required this.view, required this.mark, required this.texts, this.voice})
-    : super(repaint: Listenable.merge([view, mark]));
+  GuidePainter({
+    required this.scene,
+    required this.view,
+    required this.mark,
+    required this.texts,
+    this.voice,
+    this.keepsMarksClear = false,
+  }) : super(repaint: Listenable.merge([view, mark]));
 
   static const _inset = GuideMetrics._inset;
 
@@ -202,6 +208,10 @@ class GuidePainter extends CustomPainter {
 
   /// Null across the room, where the highlight is what is said.
   final GuideVoice? voice;
+
+  /// Whether a name that goes on past the edge ends before the mark that stands there. Cutting it costs time, which a TV
+  /// does not have to give away.
+  final bool keepsMarksClear;
 
   static double _x(DateTime time, GuideWindow view, double perMillisecond) =>
       (time.millisecondsSinceEpoch - view.time) * perMillisecond;
@@ -341,7 +351,7 @@ class GuidePainter extends CustomPainter {
       final right = min(box.right, size.width) - _inset;
       final markWidth = _paintMark(canvas, programme.plan, Offset(right, box.top + 17));
       room -= markWidth;
-      edge = box.right > size.width ? right - markWidth : null;
+      edge = keepsMarksClear && box.right > size.width ? right - markWidth : null;
     }
     final isOver = !cell.end.isAfter(scene.now);
     final name = texts._get(
