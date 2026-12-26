@@ -1,6 +1,6 @@
 import XCTest
 
-/// Fingers and keys for `tool/device/ios.sh`, which writes what they do into a file and waits for the answer. Made as a
+/// Fingers, keys and the remote for `tool/device/ios.sh`, which writes what they do into a file and waits for the answer. Made as a
 /// test, because only those may touch other apps.
 final class Hands: XCTestCase {
   private let environment = ProcessInfo.processInfo.environment
@@ -37,42 +37,16 @@ final class Hands: XCTestCase {
 
   /// Returns false when it does not know what to do.
   private func follow(_ words: [String]) -> Bool {
-    let numbers = words.dropFirst().compactMap { Double($0) }
-    let points = stride(from: 0, to: numbers.count - 1, by: 2).map { find(numbers[$0], numbers[$0 + 1]) }
     switch words[0] {
     case "outside" where words.count > 1:
       let own = app
-      app = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+      app = XCUIApplication(bundleIdentifier: Self.home)
       defer { app = own }
       return follow(Array(words.dropFirst()))
-    case "tap" where points.count == 1: points[0].tap()
-    case "tap" where words.count > 1:
-      let words = words.dropFirst().joined(separator: " ")
-      let found = ["label ==", "label CONTAINS"].lazy
-        .map { [app] in app.descendants(matching: .any).matching(NSPredicate(format: $0 + " %@", words)).firstMatch }
-        .first { $0.exists }
-      found?.tap() ?? { trouble = "Nothing here says " + words }()
-    case "double-tap" where points.count == 1: points[0].doubleTap()
-    case "hold" where points.count == 1: points[0].press(forDuration: numbers.count > 2 ? numbers[2] : 1)
-    case "drag" where points.count == 2:
-      points[0].press(forDuration: 0.05, thenDragTo: points[1], withVelocity: .slow, thenHoldForDuration: 0.3)
-    case "throw" where points.count == 2:
-      points[0].press(forDuration: 0.05, thenDragTo: points[1], withVelocity: .fast, thenHoldForDuration: 0)
-    case "point" where points.count == 1: points[0].hover()
-    case "click" where points.count == 1: points[0].click()
-    case "other-click" where points.count == 1: points[0].rightClick()
-    case "scroll" where points.count == 2:
-      points[0].scroll(byDeltaX: numbers[2], deltaY: numbers[3])
     case "type" where words.count > 1: app.typeText(words.dropFirst().joined(separator: " "))
-    case "key" where words.count > 1: press(words[1], with: words.dropFirst(2))
-    case "turn" where words.count > 1:
-      guard let side = Self.sides[words[1]] else { return false }
-      XCUIDevice.shared.orientation = side
     case "read": seen = try! read(app.snapshot())
-    case "home": XCUIDevice.shared.press(.home)
-    case "lock": XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
     case "back": app.activate()
-    default: return false
+    default: return touch(words)
     }
     return true
   }
@@ -83,44 +57,98 @@ final class Hands: XCTestCase {
     return part.children.reduce(own) { $0 + read($1) }
   }
 
-  private func find(_ x: Double, _ y: Double) -> XCUICoordinate {
-    app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
-  }
+  #if os(tvOS)
+    private static let home = "com.apple.PineBoard"
+    private static let buttons: [String: XCUIRemote.Button] = [
+      "up": .up, "down": .down, "left": .left, "right": .right, "select": .select, "menu": .menu,
+      "playpause": .playPause, "home": .home,
+    ]
 
-  private func press(_ key: String, with others: ArraySlice<String>) {
-    if let usage = Self.lostKeys[key] {
-      return pressDeep(usage)
+    private func touch(_ words: [String]) -> Bool {
+      guard words[0] == "press", words.count > 1, let button = Self.buttons[words[1]] else { return false }
+
+      if words.count > 2, let seconds = Double(words[2]) {
+        XCUIRemote.shared.press(button, forDuration: seconds)
+      } else {
+        XCUIRemote.shared.press(button)
+      }
+      return true
+    }
+  #else
+    private static let home = "com.apple.springboard"
+
+    private func touch(_ words: [String]) -> Bool {
+      let numbers = words.dropFirst().compactMap { Double($0) }
+      let points = stride(from: 0, to: numbers.count - 1, by: 2).map { find(numbers[$0], numbers[$0 + 1]) }
+      switch words[0] {
+      case "tap" where points.count == 1: points[0].tap()
+      case "tap" where words.count > 1:
+        let words = words.dropFirst().joined(separator: " ")
+        let found = ["label ==", "label CONTAINS"].lazy
+          .map { [app] in app.descendants(matching: .any).matching(NSPredicate(format: $0 + " %@", words)).firstMatch }
+          .first { $0.exists }
+        found?.tap() ?? { trouble = "Nothing here says " + words }()
+      case "double-tap" where points.count == 1: points[0].doubleTap()
+      case "hold" where points.count == 1: points[0].press(forDuration: numbers.count > 2 ? numbers[2] : 1)
+      case "drag" where points.count == 2:
+        points[0].press(forDuration: 0.05, thenDragTo: points[1], withVelocity: .slow, thenHoldForDuration: 0.3)
+      case "throw" where points.count == 2:
+        points[0].press(forDuration: 0.05, thenDragTo: points[1], withVelocity: .fast, thenHoldForDuration: 0)
+      case "point" where points.count == 1: points[0].hover()
+      case "click" where points.count == 1: points[0].click()
+      case "other-click" where points.count == 1: points[0].rightClick()
+      case "scroll" where points.count == 2:
+        points[0].scroll(byDeltaX: numbers[2], deltaY: numbers[3])
+      case "key" where words.count > 1: press(words[1], with: words.dropFirst(2))
+      case "turn" where words.count > 1:
+        guard let side = Self.sides[words[1]] else { return false }
+        XCUIDevice.shared.orientation = side
+      case "home": XCUIDevice.shared.press(.home)
+      case "lock": XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+      default: return false
+      }
+      return true
     }
 
-    let flags = others.reduce(into: XCUIElement.KeyModifierFlags()) { flags, name in
-      flags.formUnion(Self.modifiers[name] ?? [])
+    private func find(_ x: Double, _ y: Double) -> XCUICoordinate {
+      app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
     }
-    app.typeKey(Self.keys[key]?.rawValue ?? key, modifierFlags: flags)
-  }
 
-  /// As if the keyboard itself said it. XCTest has this, and does not say so.
-  private func pressDeep(_ usage: UInt32) {
-    typealias Make = @convention(c) (AnyObject, Selector, UInt32, UInt32, Double) -> NSObject
-    typealias Perform = @convention(c) (AnyObject, Selector, NSObject, UnsafeMutablePointer<NSError?>?) -> Bool
-    let events: AnyClass = NSClassFromString("XCDeviceEvent")!
-    let make = NSSelectorFromString("deviceEventWithPage:usage:duration:")
-    let perform = NSSelectorFromString("performDeviceEvent:error:")
-    let device = XCUIDevice.shared
-    let event = unsafeBitCast((events as AnyObject).method(for: make), to: Make.self)(events, make, 7, usage, 0.05)
-    _ = unsafeBitCast(device.method(for: perform), to: Perform.self)(device, perform, event, nil)
-  }
+    private func press(_ key: String, with others: ArraySlice<String>) {
+      if let usage = Self.lostKeys[key] {
+        return pressDeep(usage)
+      }
 
-  /// Those that `typeKey` says it pressed, and nobody ever sees.
-  private static let lostKeys: [String: UInt32] = [
-    "return": 0x28, "escape": 0x29, "delete": 0x2A, "home": 0x4A, "pageup": 0x4B, "end": 0x4D, "pagedown": 0x4E,
-  ]
-  private static let sides: [String: UIDeviceOrientation] = [
-    "upright": .portrait, "left": .landscapeLeft, "right": .landscapeRight, "over": .portraitUpsideDown,
-  ]
-  private static let modifiers: [String: XCUIElement.KeyModifierFlags] = [
-    "cmd": .command, "shift": .shift, "alt": .option, "ctrl": .control,
-  ]
-  private static let keys: [String: XCUIKeyboardKey] = [
-    "up": .upArrow, "down": .downArrow, "left": .leftArrow, "right": .rightArrow, "tab": .tab, "space": .space,
-  ]
+      let flags = others.reduce(into: XCUIElement.KeyModifierFlags()) { flags, name in
+        flags.formUnion(Self.modifiers[name] ?? [])
+      }
+      app.typeKey(Self.keys[key]?.rawValue ?? key, modifierFlags: flags)
+    }
+
+    /// As if the keyboard itself said it. XCTest has this, and does not say so.
+    private func pressDeep(_ usage: UInt32) {
+      typealias Make = @convention(c) (AnyObject, Selector, UInt32, UInt32, Double) -> NSObject
+      typealias Perform = @convention(c) (AnyObject, Selector, NSObject, UnsafeMutablePointer<NSError?>?) -> Bool
+      let events: AnyClass = NSClassFromString("XCDeviceEvent")!
+      let make = NSSelectorFromString("deviceEventWithPage:usage:duration:")
+      let perform = NSSelectorFromString("performDeviceEvent:error:")
+      let device = XCUIDevice.shared
+      let event = unsafeBitCast((events as AnyObject).method(for: make), to: Make.self)(events, make, 7, usage, 0.05)
+      _ = unsafeBitCast(device.method(for: perform), to: Perform.self)(device, perform, event, nil)
+    }
+
+    /// Those that `typeKey` says it pressed, and nobody ever sees.
+    private static let lostKeys: [String: UInt32] = [
+      "return": 0x28, "escape": 0x29, "delete": 0x2A, "home": 0x4A, "pageup": 0x4B, "end": 0x4D, "pagedown": 0x4E,
+    ]
+    private static let sides: [String: UIDeviceOrientation] = [
+      "upright": .portrait, "left": .landscapeLeft, "right": .landscapeRight, "over": .portraitUpsideDown,
+    ]
+    private static let modifiers: [String: XCUIElement.KeyModifierFlags] = [
+      "cmd": .command, "shift": .shift, "alt": .option, "ctrl": .control,
+    ]
+    private static let keys: [String: XCUIKeyboardKey] = [
+      "up": .upArrow, "down": .downArrow, "left": .leftArrow, "right": .rightArrow, "tab": .tab, "space": .space,
+    ]
+  #endif
 }

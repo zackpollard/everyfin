@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Does things to a simulated iPhone or iPad on a Mac with Xcode, without a window of it on that Mac and without a sound.
-#   ios.sh iphone boot             starts it, and makes it first where there is none. "ipad" is the other one
-#   ios.sh iphone install          the build for development: DEV_BRIDGE=... tool/build_ios.sh simulator
+# Does things to a simulated iPhone, iPad or Apple TV on a Mac with Xcode, without a window of it on that Mac and without a sound.
+#   ios.sh iphone boot             starts it, and makes it first where there is none. "ipad" and "tv" are the others
+#   ios.sh iphone install          the build for development: DEV_BRIDGE=... tool/build_ios.sh simulator, or tool/build_tvos.sh
 #   ios.sh iphone start [words]    starts the app anew. With -apart it has a place of its own, as if it was just installed
 #   ios.sh iphone stop
 #   ios.sh iphone remove           takes the app off, with everything it keeps there
@@ -16,6 +16,9 @@
 #     type <words> | key up|return|escape|f|... [cmd] [shift] [alt] [ctrl]              a keyboard
 #     outside <any of these>                                                           on what iOS itself shows, in front of all apps
 #     turn upright|left|right|over | home | back | lock                                the device itself
+#   ios.sh tv hand <words>         the same for a TV, which has only these:
+#     press up|down|left|right|select|menu|playpause|home [seconds]                    the remote
+#     read | type <words> | back | outside <any of these>
 #   ios.sh iphone shutdown         when all is done: it takes much of the Mac's memory
 #   ios.sh iphone simctl <words>   anything else, with DEVICE for the device
 # MAC and MAC_FOLDER are the same as for tool/build_ios.sh. The devices are made in that folder too, apart from those of
@@ -31,14 +34,20 @@ usage() {
 case $1 in
   iphone) kind='iPhone 17 Pro' ;;
   ipad) kind='iPad Pro 11-inch (M5)' ;;
+  tv) kind='Apple TV 4K (3rd generation)' ;;
   *) usage ;;
 esac
+if [[ $1 == tv ]]; then
+  build=tvos sdk=appletvsimulator platform='tvOS Simulator'
+else
+  build=ios sdk=iphonesimulator platform='iOS Simulator'
+fi
 what=$2
 shift 2
 suffix=${APP_SUFFIX:-dev}
 app=org.everyfin.$suffix
 if [[ -n ${MAC:-} ]]; then
-  folder=${MAC_FOLDER:-everyfin-build} code=ios
+  folder=${MAC_FOLDER:-everyfin-build} code=$build
 else
   folder=$(cd "$(dirname "$0")/../.." && pwd)/.toolchain code=..
 fi
@@ -59,10 +68,10 @@ simctl() { there xcrun simctl --set simulators "$@"; }
 hand=$(
   cat <<'THERE'
 set -euo pipefail
-code=$1/tool/device/ios_hands device=$2 app=$3
-shift 3
+code=$1/tool/device/ios_hands device=$2 app=$3 sdk=$4 platform=$5
+shift 5
 hands=org.everyfin.hands.xctrunner
-runner=simulators/hands/Build/Products/Debug-iphonesimulator/Hands-Runner.app
+runner=simulators/hands/Build/Products/Debug-$sdk/Hands-Runner.app
 work=$PWD/simulators/hands/$device
 
 ask() {
@@ -87,8 +96,8 @@ wait_for() {
 
 if [[ ! -d $runner || -n $(find "$code" -type f -newer "$runner") ]]; then
   [[ ! -d home ]] || export HOME=$PWD/home CFFIXED_USER_HOME=$PWD/home TMPDIR=$PWD/tmp
-  nice xcodebuild build-for-testing -quiet -project "$code/Hands.xcodeproj" -scheme Hands -sdk iphonesimulator \
-    -destination 'generic/platform=iOS Simulator' -derivedDataPath simulators/hands \
+  nice xcodebuild build-for-testing -quiet -project "$code/Hands.xcodeproj" -scheme Hands -sdk "$sdk" \
+    -destination "generic/platform=$platform" -derivedDataPath simulators/hands \
     CODE_SIGNING_ALLOWED=NO ARCHS="$(uname -m)" >simulators/hands.log 2>&1 || { cat simulators/hands.log >&2; exit 1; }
   touch "$runner"
   # The one from before would go on answering.
@@ -98,7 +107,7 @@ fi
 mkdir -p "$work"
 if ! ask "$@"; then
   rm -f "$work"/{order,ready}
-  developer=$(xcrun --sdk iphonesimulator --show-sdk-platform-path)/Developer
+  developer=$(xcrun --sdk "$sdk" --show-sdk-platform-path)/Developer
   export SIMCTL_CHILD_HANDS=$work SIMCTL_CHILD_APP=$app
   export SIMCTL_CHILD_DYLD_LIBRARY_PATH=$developer/usr/lib
   export SIMCTL_CHILD_DYLD_FRAMEWORK_PATH=$developer/Library/Frameworks:$developer/Library/PrivateFrameworks
@@ -130,8 +139,12 @@ fi
 
 case $what in
   boot) simctl bootstatus "$device" -b ;;
-  install) simctl install "$device" "$code/apps/client/build/ios/simulator/Everyfin ($suffix).app" ;;
-  start) simctl launch --terminate-running-process "$device" "$app" "$@" ;;
+  install) simctl install "$device" "$code/apps/client/build/$build/simulator/Everyfin ($suffix).app" ;;
+  start)
+    # A TV shows its home page a moment after an app has ended, also over one that was started in between.
+    if [[ $build == tvos ]] && simctl terminate "$device" "$app" 2>/dev/null; then sleep 3; fi
+    simctl launch --terminate-running-process "$device" "$app" "$@"
+    ;;
   stop) simctl terminate "$device" "$app" ;;
   remove) simctl uninstall "$device" "$app" ;;
   shot)
@@ -140,7 +153,7 @@ case $what in
     ;;
   log) simctl spawn "$device" log show --style compact --last "${1:-5}m" --predicate 'processImagePath CONTAINS "Everyfin"' ;;
   low-memory) there touch "$(simctl getenv "$device" SIMULATOR_MEMORY_WARNINGS)" ;;
-  hand) there /bin/bash -c "$hand" hand "$code" "$device" "$app" "${@:?What the hand does}" ;;
+  hand) there /bin/bash -c "$hand" hand "$code" "$device" "$app" "$sdk" "$platform" "${@:?What the hand does}" ;;
   shutdown) simctl shutdown "$device" ;;
   simctl) simctl "${@//DEVICE/$device}" ;;
   *) usage ;;
