@@ -31,7 +31,7 @@ const _appleFacts = (kind: 3, length: 136, seconds: 120, microseconds: 128);
 
 /// When all this began, by the clock of [Timeline], as far as the device tells.
 Map<LaunchPoint, int> readLaunch() => switch (Platform.operatingSystem) {
-  'macos' || 'ios' => {LaunchPoint.process: ?_readAppleStart()},
+  'macos' || 'ios' || 'tvos' => {LaunchPoint.process: ?_readAppleStart()},
   'windows' => {LaunchPoint.process: ?_readWindowsStart()},
   _ => _readLinuxStarts(),
 };

@@ -36,6 +36,8 @@ void main() {
 
     await tester.pumpWidget(
       TvCanvas(
+        zoom: 75,
+        isNear: true,
         windowButtons: const Rect.fromLTWH(3, 6, 90, 30),
         child: Builder(
           builder: (context) {
@@ -110,6 +112,7 @@ void main() {
         Directionality(
           textDirection: language,
           child: TvCanvas(
+            isNear: true,
             child: Navigator(
               onGenerateRoute: (_) => PageRouteBuilder<void>(pageBuilder: (_, _, _) => const Placeholder()),
             ),

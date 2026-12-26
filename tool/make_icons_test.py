@@ -30,6 +30,13 @@ class Shape(unittest.TestCase):
             clearance = min(math.dist(here, there) for here in outer for there in inner)
             self.assertAlmostEqual(clearance, make_icons.GAP, delta=1)
 
+    def test_an_apple_tv_has_every_part_in_one_layer_and_sees_through_all_but_the_last(self):
+        layers = {place.split("/")[1]: svg for place, svg, _ in make_icons.make_tv_pictures() if place.startswith("Small")}
+        colours = COLOURS[make_icons.FIRST]
+        self.assertEqual(["skyTop" if "url(#sky)" in svg else "" for svg in layers.values()], ["", "", "skyTop"])
+        for part in SHAPE.parts():
+            self.assertEqual(sum(f'fill="{colours[part]}"' in svg for svg in layers.values()), 1, part)
+
 
 class Check(unittest.TestCase):
     def setUp(self):
@@ -37,7 +44,12 @@ class Check(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name)
         client = self.root / "apps/client"
-        places = {"ROOT": self.root, "CLIENT": client, "RESOURCES": client / "android/app/src/main/res"}
+        places = {
+            "ROOT": self.root,
+            "CLIENT": client,
+            "RESOURCES": client / "android/app/src/main/res",
+            "TV_ICON": client / "tvos/Runner/Assets.xcassets/AppIcon.brandassets",
+        }
         for change in (
             mock.patch.multiple(make_icons, **places),
             # Every other program would draw something else, and here it is not about that.

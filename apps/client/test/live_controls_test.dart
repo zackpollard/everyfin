@@ -19,8 +19,8 @@ const channelDown = LogicalKeyboardKey.channelDown;
 
 void main() {
   /// Watches a channel from the guide, and waits until only the picture is left.
-  Future<TestContext> watch(LiveTvServer server, {int channel = 1}) async {
-    final ctx = await server.open();
+  Future<TestContext> watch(LiveTvServer server, {int channel = 1, Size? window}) async {
+    final ctx = await server.open(window: window);
     await ctx.press([for (var i = 1; i < channel; i++) down, select]);
     if (server.changed.containsKey('$channel-0')) {
       // It is being recorded, so there is a question first.
@@ -310,8 +310,8 @@ void main() {
   });
 
   group('the guide over the video', () {
-    Future<TestContext> openGuide(WidgetTester tester) async {
-      final ctx = await watch(LiveTvServer(tester));
+    Future<TestContext> openGuide(WidgetTester tester, {Size? window}) async {
+      final ctx = await watch(LiveTvServer(tester), window: window);
       await ctx.press([select]);
       await ctx.press([right, right, right, select]);
       expect(find.text(t('channels_all')), findsOneWidget);
@@ -329,7 +329,7 @@ void main() {
     });
 
     testWidgets('begins below what the device has at the top', (tester) async {
-      final ctx = await openGuide(tester);
+      final ctx = await openGuide(tester, window: const Size(1280, 720));
       final before = tester.getRect(find.text(t('channels_all'))).top;
 
       setDevice(tester, edges: const EdgeInsets.only(top: 100));

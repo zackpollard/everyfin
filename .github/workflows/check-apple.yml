@@ -18,10 +18,12 @@ jobs:
   apple:
     runs-on: macos-26
     timeout-minutes: 60
+    # Flutter for the Apple TV comes from others, and no fault of theirs stops the rest.
+    continue-on-error: ${{ matrix.system == 'tvos' }}
     strategy:
       fail-fast: false
       matrix:
-        system: [macos, ios]
+        system: [macos, ios, tvos]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

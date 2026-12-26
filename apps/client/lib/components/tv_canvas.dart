@@ -92,8 +92,9 @@ class TvCanvas extends StatelessWidget {
               size: size,
               devicePixelRatio: media.devicePixelRatio * scale,
               textScaler: RoomText.scaler(room, growth: zooms.textGrowth(zoom)),
-              padding: media.padding / scale,
-              viewPadding: media.viewPadding / scale,
+              // Pages for across the room keep free by themselves what a TV may cut off. An Apple TV says how much that is.
+              padding: isNear ? media.padding / scale : EdgeInsets.zero,
+              viewPadding: isNear ? media.viewPadding / scale : EdgeInsets.zero,
               viewInsets: media.viewInsets / scale,
               systemGestureInsets: media.systemGestureInsets / scale,
               displayFeatures: [

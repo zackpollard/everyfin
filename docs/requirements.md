@@ -1375,6 +1375,49 @@ On phones, tablets and computers. A TV has none of it, and no setting for it.
 
 **Check:** `tool/test_webos_player.sh` makes an app that passes on a TV. Play a film from its middle, jump ten times, change the sound, and pick 1.5 as the speed. Change the channel five times in a row, and as fast as the remote goes. Play a running recording from the beginning and jump up to now. Open and close a film twenty times, with someone at the TV who can pull its plug. Close the app in the middle of a film, and press Home in the middle of another one: the TV shows its own pages, without sound.
 
+## On an Apple TV
+
+### APT-1: starting and leaving
+
+- The app is among the apps of the TV with its name and its icon, whose parts move against each other while it is highlighted. In the first row of apps its picture fills the top of the screen. It is for tvOS 15 or later.
+- From the press on that icon until the first page the screen has the background of the app. Nothing flashes in between.
+- Back goes back or closes what is open. On the first page it leads to the home page of the TV, without a question, as Apple asks of every app. The app stays as it was left, for as long as the TV has the room.
+- Who is signed in, and everything that was set, is still there after the TV was off, after it needed the room of the app, and after a newer version was put over the older one.
+- Where several people are signed in, the app asks at its start who is watching, as on every TV.
+
+**Check:** open a film's page, press Back until the home page of the TV is there, and open the app again: it is as it was. Close it in the list of open apps and start it: nobody has to sign in again. Highlight its icon in the first row and look at the top of the screen.
+
+### APT-2: the remote
+
+- Everything can be done with the ring or by swiping, OK and Back. No other button is needed, because the remote has no digits and no colours: a channel by its number is a button in the guide and in what plays.
+- One press on the ring moves the highlight by one. Held down it goes on until it is let go of.
+- OK held down opens the menu of a title, as on other TVs.
+- Play/Pause pauses and goes on, once for each press, also with the controls out of sight. On the home page of the TV it pauses a song of ours.
+
+**Check:** sign in, find a film, play it and open a channel with the ring, OK and Back alone. Hold the ring over a long row. Hold OK on a card. Press Play/Pause in a film, during a song, and during a song on the home page of the TV.
+
+### APT-3: typing
+
+- An address, a name, a password and what is searched for are typed on the keyboard of tvOS. So somebody can also say it to the remote, type it on their iPhone, or take a password from there.
+- Back closes that keyboard and nothing else, and what was there stays as it was.
+- The page to sign in has the QR code and the number beside the people, for whoever would rather not type.
+
+**Check:** sign in by typing the address and a password. Search for a film, open the keyboard again and press Back: the word and what was found are still there. Search by speaking, and with an iPhone nearby.
+
+### APT-4: out of sight
+
+- A video pauses when the app goes out of sight, and stands where it was when somebody comes back.
+- Music goes on. The TV shows what plays, and its remote and the control centre reach it.
+
+**Check:** press Home during a film, wait a minute and come back. Do it during a song, and pause it from the home page of the TV.
+
+### APT-5: what plays
+
+- What the TV can play is found out from the Apple TV and the screen behind it, never by its model.
+- Films in HDR play on every screen, in ordinary colours where it has no others.
+
+**Check:** play a film in HDR on a TV that shows it and on one that does not.
+
 ## From outside of the app
 
 ### HOM-1: on the start page of a TV

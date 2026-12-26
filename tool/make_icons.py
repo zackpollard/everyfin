@@ -6,7 +6,7 @@ colours are the ones that the app comes with. The name there is "Everyfin" in Fi
   tool/make_icons.py          after a change of that file or of this one. It needs rsvg-convert
   tool/make_icons.py --check  says which files are out of date, and needs nothing. tool/check.sh does that
 """
-import hashlib, json, math, pathlib, re, struct, subprocess, sys, zlib
+import functools, hashlib, json, math, pathlib, re, struct, subprocess, sys, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CLIENT = ROOT / "apps/client"
@@ -331,6 +331,68 @@ def make_apple():
             )
 
 
+# Apple TV. An icon there is three pictures that move against each other while it is highlighted, so there is more of
+# them than anybody sees. In the first of the bottom row, the picture of the app fills the top of the screen.
+TV_ICON = CLIENT / "tvos/Runner/Assets.xcassets/AppIcon.brandassets"
+TV_ICONS = {"Small": (400, 240), "Large": (1280, 768)}
+TV_SHELVES = {"Shelf": (1920, 720), "WideShelf": (2320, 720)}
+FRONT = ("frontWave", "deepWave")
+XCODE = {"info": {"author": "xcode", "version": 1}}
+
+
+def write_scene(colours, width, height, sign, name, shows):
+    """The shape and the name side by side in front of the sky, or only some of that."""
+    def place(body, scale, by):
+        return f'<g transform="translate({by[0]} {by[1]}) scale({scale})">{body}</g>'
+
+    parts = "".join(
+        f'<path d="{write_path(path)}" fill="{colours[part]}"/>'
+        for part, path in SHAPE.parts(repeats=3, bottom=SIZE * 1.25).items()
+        if part in shows
+    )
+    sky = f'<rect width="{width}" height="{height}" fill="url(#sky)"/>' if "sky" in shows else ""
+    letters = place(f'<path d="{SOURCE["name"]}" fill="{colours["name"]}"/>', **name) if "name" in shows else ""
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{colours["skyTop"]}"/><stop offset="1" stop-color="{colours["skyBottom"]}"/></linearGradient></defs>
+{sky}{place(parts, **sign)}{letters}
+</svg>
+"""
+
+
+def make_tv_pictures():
+    """The place of each picture, how it is drawn, and how wide it is on a TV with few pixels."""
+    colours = COLOURS[FIRST]
+    fins = tuple(name for name in SHAPE.parts() if name not in FRONT)
+    layers = {"Front": (*FRONT, "name"), "Middle": fins, "Back": ("sky",)}
+    for icon, (width, _) in TV_ICONS.items():
+        for layer, shows in layers.items():
+            svg = write_scene(colours, 320, 192, BESIDE_NAME | {"by": (-14, 11)}, {"scale": 0.76, "by": (150, 102)}, shows)
+            yield f"{icon}.imagestack/{layer}.imagestacklayer/Content.imageset", svg, width
+    for shelf, (width, height) in TV_SHELVES.items():
+        left = (width - 1430) / 2
+        sign, name = {"scale": 1.5, "by": (left - 144, 0)}, {"scale": 4.1, "by": (left + 580, 410)}
+        yield f"{shelf}.imageset", write_scene(colours, width, height, sign, name, (*SHAPE.parts(), "sky", "name")), width
+
+
+def make_tv_lists():
+    """What Xcode reads about the pictures."""
+    roles = [
+        *(({"filename": f"{icon}.imagestack", "role": "primary-app-icon"}, size) for icon, size in TV_ICONS.items()),
+        ({"filename": "Shelf.imageset", "role": "top-shelf-image"}, TV_SHELVES["Shelf"]),
+        ({"filename": "WideShelf.imageset", "role": "top-shelf-image-wide"}, TV_SHELVES["WideShelf"]),
+    ]
+    assets = [role | {"idiom": "tv", "size": "x".join(map(str, size))} for role, size in roles]
+    yield "Contents.json", {"assets": assets}
+    for icon in TV_ICONS:
+        names = [f"{layer}.imagestacklayer" for layer in ("Front", "Middle", "Back")]
+        yield f"{icon}.imagestack/Contents.json", {"layers": [{"filename": name} for name in names]}
+        for name in names:
+            yield f"{icon}.imagestack/{name}/Contents.json", {}
+    for place, *_ in make_tv_pictures():
+        images = [{"filename": f"{scale}x.png", "idiom": "tv", "scale": f"{scale}x"} for scale in (1, 2)]
+        yield f"{place}/Contents.json", {"images": images}
+
+
 # The app itself, which draws them for whoever chooses one.
 def write_dart_path(path):
     lines = []
@@ -410,6 +472,8 @@ def find_texts():
         yield RESOURCES / name, text
     for name, text in make_apple():
         yield CLIENT / "apple/icons" / name, text
+    for name, content in make_tv_lists():
+        yield TV_ICON / name, json.dumps(content | XCODE, indent=2) + "\n"
     yield CLIENT / "lib/app_icon.dart", write_dart()
 
 
@@ -419,13 +483,16 @@ def find_pictures():
     yield CLIENT / "webos/meta/icon.png", write_svg(COLOURS[FIRST]), [80], lambda svg: draw(svg, 80)
     yield CLIENT / "webos/meta/largeIcon.png", write_svg(COLOURS[FIRST]), [130], lambda svg: draw(svg, 130)
     yield CLIENT / "webos/meta/start.png", write_start(COLOURS[FIRST]), [1920], lambda svg: draw(svg, 1920)
+    for place, svg, width in make_tv_pictures():
+        for scale in (1, 2):
+            yield TV_ICON / place / f"{scale}x.png", svg, [width * scale], functools.partial(draw, size=width * scale)
     for name, colours in COLOURS.items():
         yield CLIENT / f"windows/runner/icons/{name}.ico", write_svg(colours), WINDOWS_SIZES, make_windows_icon
 
 
 def find_leftovers(files):
     """What a colour left behind that is no longer there."""
-    kinds = ["android/app/src/main/res/*/icon_*.xml", "android/app/src/main/res/*/banner_*.xml", "apple/icons/*.icon/**/*.*", "linux/icons/*", "macos/Runner/Icons/*", "windows/runner/icons/*"]
+    kinds = ["android/app/src/main/res/*/icon_*.xml", "android/app/src/main/res/*/banner_*.xml", "apple/icons/*.icon/**/*.*", "linux/icons/*", "macos/Runner/Icons/*", "windows/runner/icons/*", "tvos/Runner/Assets.xcassets/AppIcon.brandassets/**/*.*"]
     return [file for kind in kinds for file in CLIENT.glob(kind) if file.is_file() and file not in files]
 
 

@@ -35,7 +35,7 @@ Plezy and Fladder are open-source Flutter clients for Jellyfin, and both have un
 | Android TV, Google TV, Fire OS, phones, tablets | Flutter | High |
 | iPhone, iPad, Mac, Windows, Linux | Flutter | High |
 | LG webOS 26 and later | LG's own `flutter-webos` SDK, released June 2026 | Good. LG updates its TVs of 2022 and later to webOS 26; older ones stay out. It has not run on a TV yet |
-| Apple TV | `flutter-tvos`, a community project | Moderate; not backed by Google or Apple |
+| Apple TV with tvOS 15 and later | `flutter-tvos`, a community project | Moderate; not backed by Google or Apple. It has only run on a simulated one yet |
 | Fire TV on Vega OS | React Native or web only | Needs its own UI |
 | Roku | Roku's own language only (from memory, not re-checked) | Needs its own UI |
 
@@ -336,7 +336,7 @@ For somebody with nothing on the phone nothing changed, before and after in turn
 
 ### The icon of the app
 
-`tool/icon.json` has its shape, its six sets of colours and the name as a path, and nothing else has them. `tool/make_icons.py` makes every file from that: the drawings of Android, the layers for Apple, the pictures for Windows, Linux, macOS, Samsung and LG, `docs/icon.svg`, and `app_icon.dart` for the app itself. `tool/check.sh` compares them all. Pictures are not drawn again for that, because two versions of a program never draw exactly the same. Each has a line in it instead with the checksum of what it was made from.
+`tool/icon.json` has its shape, its six sets of colours and the name as a path, and nothing else has them. `tool/make_icons.py` makes every file from that: the drawings of Android, the layers for Apple, the pictures for Windows, Linux, macOS, Samsung, LG and the Apple TV, `docs/icon.svg`, and `app_icon.dart` for the app itself. `tool/check.sh` compares them all. Pictures are not drawn again for that, because two versions of a program never draw exactly the same. Each has a line in it instead with the checksum of what it was made from.
 
 Shared code asks a small port, `IconChoice`, which is null where the icon is part of what is installed. Whether the choice lasts is one of its facts, because the page says so. The page itself is the grid that also shows people (`FaceGrid`).
 
@@ -694,6 +694,22 @@ What Dart cannot do by itself is in a small program in Swift (`apps/client/ios/R
 **On a device of one's own** `tool/device/install_ios.sh` signs the file with the Apple Account in Xcode. It has Xcode build an empty app of the same name for that device, as if somebody pressed Run, and signs the real one with what came of that: certificate, profile and rights. So the file stays the one that everybody gets. The name of the app has the team at its end, because Apple gives each name to the first team that asks for it. Of the teams in Xcode it takes the free one that belongs to a person, and stops where there is none: nobody signs in the name of a company because they once worked with its code. `tool/device/install_ios_test.py` has all of Apple's tools pretended.
 
 **Simulated devices** are driven by `tool/device/ios.sh`, over SSH and without a window on that Mac. Taking pictures and starting things is `simctl`. It has no fingers and no keys, so a small test of Xcode (`tool/device/ios_hands`) runs for as long as it is needed and takes orders through files. It also says what is on the screen, as VoiceOver would hear it. A simulator gives an unsigned app no keychain, so that build has the entitlements for it in a section of its own, where only simulators look.
+
+### Apple TV specifics
+
+A TV as every other one: the pages, the highlight and the size of everything are those of a Samsung TV. What plays, how it sounds and what the buttons elsewhere do is the Swift of the iPhone (`apps/client/apple/uikit` and `shared`). `apps/client/tvos` has the rest, and `tool/build_tvos.sh` builds it on a Mac.
+
+- **The toolkit** is `flutter-tvos`, pinned with its commit in `tool/env.sh`, and its engine with the sum of each file in `tool/toolchain/tvos.txt`. It is made for the very version of Flutter that everything else is built with, and takes that one from beside it. Its packages for Dart are not used: the engine does what the app needs without them, and the app asks its own Swift for the rest. `TVOS_ENGINE_SKIP_SIGNING` keeps it from signing with a certificate of whoever uses the Mac.
+- **The remote** is a matter of the engine. The ring and swipes arrive as arrows, which repeat while they are held, OK as Enter, and Back as the wish to go back, unless something takes the key. All of that `RemoteKey` knew from other TVs. The engine also makes keys of what the TV asks an app that plays, and `MediaControls` takes its listeners off, or one press would pause and go on at once.
+- **Leaving**: the engine knows the way to the home page only for an app that is nothing but its own controller. Ours has one around it, for the picture of a video, so `Device.swift` does it.
+- **What is kept** is in `UserDefaults`, the sign-ins too (`Kept.swift`, `KeptStore`). There is nothing else: an app may write into two folders, and tvOS empties both when it needs the room. It allows an app 500 KB there and ends one that takes 1 MB, so ours refuses to grow beyond 400. A person, their server and their settings take about 1 KB. Not the keychain: it outlives the app, so whoever takes the app off the TV would still be signed in there, and nothing else on an Apple TV reads the settings of an app. Pictures are in the folder that tvOS may empty.
+- **Typing** is a text field that nobody sees, which has tvOS show its keyboard (`Keyboard.swift`). The engine could do that for the fields of Flutter, but then each page would need such a field, and our pages for TVs have rows. `ClientPlatform.keyboard` stands for it, and where that is there no keyboard of ours is drawn.
+- **The edges**: tvOS asks for 80 points on each side and 60 above and below, as an iPhone does for its notch. `TvCanvas` leaves them out, because the pages for TVs have edges of their own.
+- **Its icon** is three pictures over each other: the sky, the fins, and the waves with the name.
+- **In the simulator** Flutter always makes its tree for screen readers. tvOS then moves a highlight of its own through that, and scrolls the page to it. The app ignores that there, or nothing would look as on a TV.
+- **How long it takes**, in the simulator on a Mac with an M3 Pro, where other work was going on, so it only says that nothing hangs: 1.9 seconds from the press to the first page, 2.1 to 2.5 until it has titles. That is a build for development, whose Dart is compiled while it runs. One for a real Apple TV is compiled before.
+
+What only a real Apple TV can show: whether HDR, Dolby Vision and the rate of the screen change as they should and how long that takes, Dolby through a receiver, how fast it is, how swiping feels, dictation and the keyboard of an iPhone, the control centre, how long tvOS keeps the app in its memory, and VoiceOver.
 
 ### Windows specifics
 

@@ -16,6 +16,8 @@ const _hosts = {
   'android/app/src/main/res/values/styles.xml': '<color name="background">#(..)(..)(..)</color>',
   'ios/Runner/Assets.xcassets/Background.colorset/Contents.json':
       '"red": "0x(..)", "green": "0x(..)", "blue": "0x(..)"',
+  'tvos/Runner/Assets.xcassets/Background.colorset/Contents.json':
+      '"red": "0x(..)", "green": "0x(..)", "blue": "0x(..)"',
   'macos/Runner/MainWindow.swift': 'srgbRed: 0x(..) / 255, green: 0x(..) / 255, blue: 0x(..) / 255',
   'windows/runner/window.cc': r'kBackground = RGB\(0x(..), 0x(..), 0x(..)\)',
   'webos/meta/appinfo.json': '"iconColor": "#(..)(..)(..)"',

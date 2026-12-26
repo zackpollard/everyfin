@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Installs the pinned toolchain. Safe to run again. With "check" only what tool/check.sh needs, with "linux" only what
 # tool/build_linux.sh does, with "android" only what tool/build_android.sh does, with "webos" only what tool/build_webos.sh
-# does, and on a Mac with "macos" or "ios" only what tool/build_macos.sh or tool/build_ios.sh does. The part for LG is not
-# in the whole, because it needs a person who agrees to a contract, see tool/toolchain/webos_parts.sh.
+# does, and on a Mac with "macos", "ios" or "tvos" only what tool/build_macos.sh, tool/build_ios.sh or tool/build_tvos.sh
+# does. The part for LG is not in the whole, because it needs a person who agrees to a contract, see tool/toolchain/webos_parts.sh.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 part=${1:-all}
@@ -28,6 +28,7 @@ fetch https://github.com/flutter/flutter.git "$flutter_version" "$flutter_commit
 case $part in
 macos) exec "$flutter" --no-version-check precache --macos --no-android --no-ios --no-web ;;
 ios) exec "$flutter" --no-version-check precache --ios --no-android --no-macos --no-web ;;
+tvos) exec "$root/tool/toolchain/tvos_parts.sh" ;;
 esac
 "$flutter" --version
 if needs linux; then

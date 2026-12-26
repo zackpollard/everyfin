@@ -1,0 +1,5 @@
+# The engine that tool/build_tvos.sh builds with: for whom, the file in the release of the engine that flutter-tvos names, and its sum.
+simulator tvos_debug_sim_arm64.zip 21921dbf0f7cf8664ed41395d5fb514438967bb082eabe8f5c08792bb0a43cc2
+simulator host_debug_unopt.zip 5bb69b73ebafc206adda0bf45263c0546b135b3503fcddadfee957056ef08127
+device tvos_release_arm64.zip 5fc614a67fe374d5503a2bd54a216c067c85f7d36768af64f3912f1b728f5365
+device host_release.zip 8c953624f1fb170887003fdd0dc7e0968641069a86117fb17ce952256c1da931

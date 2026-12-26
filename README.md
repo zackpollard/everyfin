@@ -142,6 +142,7 @@ You need Linux, Docker, Python 3, rsync and ffmpeg. The design, and what has bee
 | Build the app for a Mac, with a player of its own, on a Mac with Xcode | `tool/setup.sh macos`, then `tool/build_macos.sh` |
 | Build the app for iPhones and iPads, on a Mac with Xcode | `tool/setup.sh ios`, then `tool/build_ios.sh` |
 | The same from another computer, on a Mac that `ssh` reaches | `MAC=<name@address> tool/build_ios.sh` |
+| Build the app for the Apple TV, on a Mac with Xcode or with `MAC=<name@address>` from another computer | `tool/setup.sh tvos`, then `tool/build_tvos.sh` |
 | Build the app for Windows from Linux, on a PC with Microsoft's Build Tools that `ssh` reaches | `WINDOWS_PC=<name@address> tool/build_windows.sh` |
 | The same on that PC, with the player that `tool/build_player.sh windows` made on Linux | `powershell -ExecutionPolicy Bypass -File tool\build_windows.ps1` |
 | Try a real player with real videos | `tool/test_players.sh` |
@@ -153,7 +154,7 @@ You need Linux, Docker, Python 3, rsync and ffmpeg. The design, and what has bee
 | Drive the app on the TV from the PC | `tool/device/bridge.py`, which explains itself |
 | Time the app, and compare with before a change | `tool/device/tour.py`, which explains itself |
 | Find out what a Chromecast makes of us | `tool/device/cast_try.sh`, which explains itself |
-| Do things to a simulated iPhone or iPad: install, start, fingers and keys, take a picture, read what is there and the log | `tool/device/ios.sh`, which explains itself |
+| Do things to a simulated iPhone, iPad or Apple TV: install, start, fingers and keys or the remote, take a picture, read what is there and the log | `tool/device/ios.sh`, which explains itself |
 | Put it on an iPhone or iPad of your own, signed with your Apple Account in Xcode, on that Mac | `tool/device/install_ios.sh`, which explains itself |
 | Do things to an Android device: install, start, press keys, take a picture | `tool/device/android.sh`, which explains itself |
 | Find out how the app does on an Android device, by itself in twenty to thirty minutes, or which keys of its remote arrive | `tool/device/measure_android.py`, which explains itself |

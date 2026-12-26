@@ -23,6 +23,7 @@ void main() {
     WidgetTester tester, {
     List<Object> groups = const [_group],
     String access = 'CreateAndJoinGroups',
+    Size? window,
   }) async {
     final ctx = TestContext(tester, {
       'GET /Users/Me': _person(access: access),
@@ -35,7 +36,7 @@ void main() {
         'POST /SyncPlay/$request': 204,
       'POST /SyncPlay/New': _group,
     });
-    await ctx.start();
+    await ctx.start(window: window);
     return ctx;
   }
 
@@ -154,10 +155,20 @@ void main() {
     await update(ctx, 'StateUpdate', {'State': 'Paused', 'Reason': 'Pause'});
     final badge = find.text('Paused  ·  Ada, Zed');
     expect(badge, findsOneWidget);
+    await ctx.finish();
+  });
+
+  testWidgets('says so below what the device has at the top', (tester) async {
+    final ctx = await newContext(tester, window: const Size(1280, 720));
+    ctx.session.syncPlay.join('g1').ignore();
+    await ctx.settle();
+    await welcome(ctx);
+    await playForGroup(ctx);
 
     setDevice(tester, edges: const EdgeInsets.only(top: 100));
     await ctx.settle();
-    expect(tester.getRect(badge).top, greaterThan(100));
+
+    expect(tester.getRect(find.textContaining('Waiting for everyone')).top, greaterThan(100));
     await ctx.finish();
   });
 

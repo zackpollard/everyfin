@@ -2,7 +2,7 @@
 
 What the official Jellyfin app can do, and what Everyfin does on a TV and on a phone or tablet. "Yes" means built and tested here. How it has to behave stands in [requirements.md](requirements.md). A new client copies this table and fills in its own column.
 
-The column for phones is that of Android, tried on emulated ones. An iPhone and an iPad have the same pages, tried on simulated ones. What is different there is said at the end.
+The column for phones is that of Android, tried on emulated ones. An iPhone and an iPad have the same pages, tried on simulated ones. An Apple TV has those of the other TVs, tried on a simulated one. What is different there is said at the end.
 
 ## Watching
 
@@ -130,3 +130,5 @@ What the official app has on a phone and Everyfin leaves out:
 | Renaming files, changing pictures and texts of titles | One tap leads to the page of the server for that |
 
 What is different on an iPhone and an iPad: the small window shows a video without its subtitles, how loud it is only its keys change, and an iPad does not turn a video by a button. Files that play as they are go on coming while the app is asleep, and copies that the server makes only while it is open. A server hears what was watched without it when iOS lets the app do so, or when somebody opens it. Their controls do not show what plays on another device, and a code read by the camera of the phone itself leads to the page of the server, not into the app. Android Auto has no counterpart there. The small window, the camera and downloads were not tried on a real one yet.
+
+What is different on an Apple TV: it types with the keyboard of tvOS, which also takes speech and an iPhone. It has no trailers from YouTube and no downloads, and does not play on a Chromecast. AVPlayer opens fewer kinds of files than the players of other TVs, so the server repackages more of them, without loss.

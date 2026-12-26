@@ -72,6 +72,22 @@ void main() {
     expect(tester.element(find.byType(Placeholder)), same(state));
   });
 
+  for (final (isNear, kept) in const [(true, EdgeInsets.fromLTRB(80, 60, 80, 60)), (false, EdgeInsets.zero)]) {
+    testWidgets('${isNear ? 'nearby' : 'across the room'} pages keep $kept free for the system', (tester) async {
+      tester.view
+        ..physicalSize = const Size(1920, 1080)
+        ..devicePixelRatio = 1
+        ..padding = const FakeViewPadding(left: 80, top: 60, right: 80, bottom: 60)
+        ..viewPadding = const FakeViewPadding(left: 80, top: 60, right: 80, bottom: 60);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(TvCanvas(zoom: 100, isNear: isNear, child: const Placeholder()));
+
+      final media = MediaQuery.of(tester.element(find.byType(Placeholder)));
+      expect([media.padding, media.viewPadding], [kept, kept]);
+    });
+  }
+
   test('a TV and a window have room for different levels', () {
     final tv = TvCanvas.roomOn(const Size(1200, 675), isNear: false);
     final window = TvCanvas.roomOn(const Size(1920, 1080), isNear: true);

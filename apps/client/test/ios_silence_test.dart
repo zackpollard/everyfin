@@ -8,9 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final messenger = TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
   final swift = {
-    for (final folder in ['ios/Runner', 'apple'])
+    for (final folder in ['ios/Runner', 'tvos/Runner', 'apple'])
       for (final file in Directory(folder).listSync(recursive: true).whereType<File>())
-        if (file.path.endsWith('.swift')) file.uri.pathSegments.last: file.readAsStringSync(),
+        if (file.path.endsWith('.swift'))
+          [if (folder.startsWith('tvos')) 'tvos', file.uri.pathSegments.last].join('/'): file.readAsStringSync(),
   };
 
   Map<String, List<String>> find(String pattern) => {
@@ -52,6 +53,7 @@ void main() {
       // The settings of the device, where the camera is allowed.
       'CodeReader.swift': ['.open(URL(string: UIApplication.openSettingsURLString'],
       'Device.swift': ['.open(url'],
+      'tvos/Device.swift': ['.open(URL(string: UIApplication.openSettingsURLString'],
     });
     expect(
       swift['Device.swift'],
@@ -68,23 +70,23 @@ void main() {
     );
   });
 
-  final script = File('../../tool/build_ios.sh');
-  test('the script says so for every build that has a bridge', () {
-    expect(
-      script.readAsStringSync(),
-      stringContainsInOrder([
-        r'if [[ -n ${DEV_BRIDGE:-} ]]; then',
-        'export FLUTTER_XCODE_SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEVELOPMENT',
-        'fi',
-        'grep -qF client/development',
-      ]),
-    );
+  final scripts = {
+    '../../tool/build_ios.sh': 'export FLUTTER_XCODE_SWIFT_ACTIVE_COMPILATION_CONDITIONS=DEVELOPMENT',
+    '../../tool/build_tvos.sh': 'SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEVELOPMENT',
+  };
+  test('the scripts say so for every build that has a bridge', () {
+    for (final MapEntry(key: script, value: condition) in scripts.entries) {
+      expect(
+        File(script).readAsStringSync(),
+        stringContainsInOrder([r'if [[ -n ${DEV_BRIDGE:-} ]]; then', condition, 'fi', 'grep -qF client/development']),
+      );
+    }
     expect(
       swift['Silence.swift'],
       contains('#if DEVELOPMENT || targetEnvironment(simulator)\n  let isSilent = true\n'),
     );
     expect(swift['Development.swift'], contains('"client/development"'));
-  }, skip: script.existsSync() ? null : 'This copy of the code has no scripts.');
+  }, skip: scripts.keys.every((script) => File(script).existsSync()) ? null : 'This copy of the code has no scripts.');
 
   const channel = MethodChannel('client/development');
 

@@ -5,6 +5,9 @@ flutter_tizen_version=3.50.1-tizen.1.0.1
 flutter_tizen_commit=59570348ff13a4ecf664cc63f160fb561a03fef1
 flutter_version=3.50.4
 flutter_commit=fd84ba6db81a704a5cc59ea539c3ecc244c930b3
+# The one for the Apple TV, made for the same Flutter.
+flutter_tvos_version=v3.50.4-tvos.1.14.0
+flutter_tvos_commit=e985633c63380f6db5794ed18d231449c8d97791
 # LG's Flutter is older still. Its compiler comes from LG's NDK: 11.4 for webOS 26, 12.0 for webOS 27.
 webos_ndk_version=${WEBOS_NDK_VERSION:-11.4.0}
 flutter_webos_version=3.47.9
@@ -17,6 +20,7 @@ if [ "$webos_ndk_version" = 11.2.0 ]; then
   flutter_webos_flutter_commit=c6f67dede3d4aa1aa7a69dd56a3494a5cde6cc80
 fi
 FLUTTER_TIZEN_ROOT=${FLUTTER_TIZEN_ROOT:-$root/.toolchain/flutter-tizen}
+FLUTTER_TVOS_ROOT=${FLUTTER_TVOS_ROOT:-$root/.toolchain/flutter-tvos}
 FLUTTER_WEBOS_ROOT=${FLUTTER_WEBOS_ROOT:-$root/.toolchain/flutter-webos}
 OLDER_FLUTTER_WEBOS_ROOT=${OLDER_FLUTTER_WEBOS_ROOT:-$root/.toolchain/flutter-webos-older}
 [ "$webos_ndk_version" != 11.2.0 ] || FLUTTER_WEBOS_ROOT=$OLDER_FLUTTER_WEBOS_ROOT
@@ -27,6 +31,7 @@ export PUB_CACHE=${PUB_CACHE:-$root/.toolchain/pub-cache} FLUTTER_SUPPRESS_ANALY
 dart=$FLUTTER_TIZEN_ROOT/flutter/bin/cache/dart-sdk/bin/dart
 flutter_tizen=$FLUTTER_TIZEN_ROOT/bin/flutter-tizen
 flutter=$OFFICIAL_FLUTTER_ROOT/bin/flutter
+flutter_tvos=$FLUTTER_TVOS_ROOT/bin/flutter-tvos
 flutter_webos=$FLUTTER_WEBOS_ROOT/bin/flutter-webos
 tizen_image=${TIZEN_IMAGE:-tizen-build}
 linux_image=${LINUX_IMAGE:-everyfin-linux-build}

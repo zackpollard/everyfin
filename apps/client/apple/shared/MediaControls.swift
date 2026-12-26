@@ -131,6 +131,10 @@ final class MediaControls {
 
   /// Nobody says on which thread the system asks.
   private func pass(_ command: MPRemoteCommand, as name: String, value: @escaping (MPRemoteCommandEvent) -> Int64?) {
+    #if os(tvOS)
+      // Flutter for the Apple TV would press a key of the remote for the same one.
+      command.removeTarget(nil)
+    #endif
     let target = command.addTarget { [channel] event in
       let value = value(event)
       DispatchQueue.main.async { channel.invokeMethod(name, arguments: value) }
