@@ -112,7 +112,7 @@ class Services {
   late final screen = ScreenKeeper(platform);
   late final Hands? hands = platform.isNear || platform.isPointedAt ? Hands(platform.atHand.value) : null;
   final openStreams = OpenStreams();
-  final _checking = <String>{};
+  final _checking = <String, Future<void>>{};
 
   /// Whoever has opened the app has pressed something for that.
   late Duration _lastPress;
@@ -301,9 +301,13 @@ class Services {
 
   /// Notices when the server has ended a sign-in. The server also answers 401 to things someone may
   /// not do, so this asks about the sign-in itself.
-  Future<void> checkSignIn(String token) async {
+  Future<void> checkSignIn(String token) => _checking[token] ??= _checkSignIn(token).whenComplete(() {
+    _checking.remove(token);
+  });
+
+  Future<void> _checkSignIn(String token) async {
     final account = accounts.all.value.where((account) => account.token == token).firstOrNull;
-    if (account == null || !_checking.add(token)) {
+    if (account == null) {
       return;
     }
 
@@ -314,8 +318,6 @@ class Services {
       }
     } on Exception catch (error) {
       logger.debug('Could not check the sign-in: $error');
-    } finally {
-      _checking.remove(token);
     }
   }
 

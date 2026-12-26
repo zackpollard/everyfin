@@ -8,6 +8,13 @@ import 'i18n.dart';
 import 'platform/platform.dart';
 import 'scope.dart';
 
+/// Only does what titles need: tells servers what they have not heard yet, and orders more.
+void keepTitles(Services services) {
+  if ((services.downloads, services.platform.titles) case (final Downloads downloads, final TitleKeeping keeping)) {
+    DownloadKeeper(services, downloads: downloads, keeping: keeping, session: Observable(null), isSeen: () => false);
+  }
+}
+
 /// Keeps going what people take along, whoever is watching and also without a page: opens what is here, goes on when
 /// something may be different by now, and tells the system how far it is.
 class DownloadKeeper {

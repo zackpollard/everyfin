@@ -119,19 +119,20 @@ class SessionKeeper {
     WhileHidden.everything => true,
   };
 
-  /// Nobody can see the app any longer.
-  void hide() {
+  /// Nobody can see the app any longer. Completes when the server knows where it stopped, if it did.
+  Future<void> hide() {
     _session.devices.hide(isShown: _hasOther);
     if (_platform.whileHidden != WhileHidden.everything) {
       _player.leave();
     }
-    if (!_goesOn) {
-      unawaited(suspend());
-    } else if (_platform.whileHidden == WhileHidden.music && _player.hasVideo) {
-      // It is on its way to another device, and goes on there or not at all.
-      unawaited(_player.suspend());
-    }
+    // A video in what goes on is on its way to another device, and goes on there or not at all.
+    final leaving = switch (_goesOn) {
+      false => suspend(),
+      true when _platform.whileHidden == WhileHidden.music && _player.hasVideo => _player.suspend(),
+      true => Future<void>.value(),
+    };
     _waitForMusic();
+    return leaving;
   }
 
   /// The device goes to sleep. Completes when the server knows.

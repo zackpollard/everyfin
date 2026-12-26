@@ -1,4 +1,5 @@
 import 'client.dart';
+import 'download_keeper.dart';
 import 'i18n.dart';
 import 'platform/ios/ios_platform.dart';
 
@@ -7,4 +8,5 @@ void main(List<String> args) => runClient(IosPlatform.load, on: DeviceKind.value
 
 /// Where iOS starts the app without a window, see `Refresh.swift`.
 @pragma('vm:entry-point')
-void workUnseen(List<String> args) => runUnseen(IosPlatform.load, on: DeviceKind.values.byName(args.single));
+void workUnseen(List<String> args) =>
+    runUnseen(IosPlatform.load, on: DeviceKind.values.byName(args.single), work: keepTitles);
