@@ -481,6 +481,9 @@ abstract interface class ClientPlatform {
   /// Null where no other app opens anything in this one.
   AppLinks? get links;
 
+  /// Null where the system has none, or lets no app put anything there.
+  StartPage? get startPage;
+
   /// Null where no car can have the app.
   Car? get car;
 

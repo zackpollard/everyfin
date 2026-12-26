@@ -182,6 +182,9 @@ class IosPlatform implements ClientPlatform {
   @override
   AppLinks? get links => null;
 
+  @override
+  StartPage? get startPage => null;
+
   /// A simulated device asks the Mac around it.
   @override
   late final CastSearch castSearch = SystemCastSearch(

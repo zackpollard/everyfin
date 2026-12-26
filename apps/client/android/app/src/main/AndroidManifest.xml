@@ -20,6 +20,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- For what somebody goes on watching, on the start page of a TV. Of what is there, the app only gets to see its own. -->
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA"/>
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA"/>
     <!-- For the code that a TV shows to be signed in. Whoever wants to read one with the camera is asked then, and nobody before. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
@@ -39,6 +42,8 @@
         <package android:name="com.google.android.youtube"/>
         <!-- Whether Android Auto shows something in a car. Only asked when the app is on another screen than that of the phone. -->
         <provider android:authorities="androidx.car.app.connection"/>
+        <!-- Where the start page of a TV has its titles. -->
+        <provider android:authorities="android.media.tv"/>
     </queries>
     <!-- What is kept here signs people in, so it is copied to nowhere: neither to the cloud nor to the next device, which
          newer versions ask about separately. Back is told beforehand whether the app wants it, which Android 13 to 15 have to be
@@ -205,6 +210,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync"/>
         <receiver android:name=".TitlesPause" android:enabled="false" android:exported="false"/>
+        <!-- What somebody goes on watching, on the start page of a TV, see StartPage.kt. -->
+        <service
+            android:name=".StartPageJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <provider android:name=".StartPictures" android:authorities="${applicationId}.start_page" android:exported="true"/>
         <receiver android:name=".InstallReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>

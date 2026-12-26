@@ -27,6 +27,7 @@ import 'android_device.dart';
 import 'android_hand.dart';
 import 'android_installer.dart';
 import 'android_player.dart';
+import 'android_start_page.dart';
 import 'android_titles.dart';
 
 class AndroidPlatform implements ClientPlatform {
@@ -223,6 +224,9 @@ class AndroidPlatform implements ClientPlatform {
     final Network network => AndroidTitles(_logger, isLineCostly: () => network.way.value.kind == NetworkKind.costly),
     null => null,
   };
+
+  @override
+  late final StartPage? startPage = _hand == null && _facts.hasStartPage ? const AndroidStartPage() : null;
 
   @override
   Observable<bool>? get hasSoundOutput => null;

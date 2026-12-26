@@ -33,6 +33,7 @@ void main() {
       'hasYouTube': true,
       'hasSmallWindow': true,
       'hasCamera': true,
+      'hasStartPage': true,
       'car': null,
       'isComingBack': false,
     };
@@ -139,6 +140,14 @@ void main() {
     expect(sut.use, DeviceUse.shared);
     expect(sut.atHand.value, (touch: false, pointer: false, keyboard: false));
   });
+
+  for (final has in [true, false]) {
+    test('has ${has ? 'a' : 'no'} start page where the TV has ${has ? 'one' : 'none'} for apps', () async {
+      description['hasStartPage'] = has;
+
+      expect((await load()).startPage, has ? isNotNull : isNull);
+    });
+  }
 
   test('asks the system which icon it shows, and has it show another one', () async {
     description['icon'] = 'moonlight';

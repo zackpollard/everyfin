@@ -187,6 +187,9 @@ class TizenPlatform implements ClientPlatform {
   AppLinks? get links => null;
 
   @override
+  StartPage? get startPage => null;
+
+  @override
   Network? get network => null;
 
   @override

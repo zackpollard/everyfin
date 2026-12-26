@@ -24,17 +24,30 @@ private val NAME = Regex("""[0-9A-Za-z-]+(\.[0-9A-Za-z]+)+""")
 /** Whether [path] is the name of a picture, and nothing more than that. */
 fun isPicture(path: List<String>) = path.size == 1 && NAME.matches(path.single())
 
+/** Gives out files, and knows of nothing else that one could ask for or change. */
+abstract class OnlyPictures : ContentProvider() {
+    override fun onCreate() = true
+
+    override fun getType(uri: Uri) = "image/*"
+
+    override fun query(uri: Uri, columns: Array<String>?, where: String?, values: Array<String>?, order: String?) = null
+
+    override fun insert(uri: Uri, values: ContentValues?) = null
+
+    override fun update(uri: Uri, values: ContentValues?, where: String?, whereValues: Array<String>?) = 0
+
+    override fun delete(uri: Uri, where: String?, values: Array<String>?) = 0
+}
+
 /**
  * The pictures in the lists, for a car: it takes none that lies on a server. They come from Dart, which has them on the disk or gets
  * them. Only who may also steer the music gets any, and nobody can begin the app with this.
  */
-class Pictures : ContentProvider() {
+class Pictures : OnlyPictures() {
     private val main = Handler(Looper.getMainLooper())
 
     /** Whoever reads slowly holds up nobody else. */
     private val writers = Executors.newCachedThreadPool()
-
-    override fun onCreate() = true
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         if (mode != "r" || !isPicture(uri.pathSegments) || !mayLook()) {
@@ -85,16 +98,6 @@ class Pictures : ContentProvider() {
     private fun isTrusted(name: String, uid: Int) = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
         context!!.getSystemService(MediaSessionManager::class.java)
             .isTrustedForMediaControl(MediaSessionManager.RemoteUserInfo(name, Binder.getCallingPid(), uid))
-
-    override fun getType(uri: Uri) = "image/*"
-
-    override fun query(uri: Uri, columns: Array<String>?, where: String?, values: Array<String>?, order: String?) = null
-
-    override fun insert(uri: Uri, values: ContentValues?) = null
-
-    override fun update(uri: Uri, values: ContentValues?, where: String?, whereValues: Array<String>?) = 0
-
-    override fun delete(uri: Uri, where: String?, values: Array<String>?) = 0
 
     companion object {
         /** Where the picture is that Dart calls [name]. */

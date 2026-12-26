@@ -7,6 +7,7 @@ import '../../components/load_view.dart';
 import '../../components/observe.dart';
 import '../../components/setting_list.dart';
 import '../../components/step_page.dart';
+import '../../constants.dart';
 import '../../i18n.dart';
 import '../../icons.dart';
 import '../../platform/platform.dart';
@@ -47,7 +48,7 @@ class ProfilePage extends StatelessWidget {
 
   static List<SettingRow> rowsIn(BuildContext context) {
     final Services(:accounts, :platform, :preferences) = ServicesScope.of(context);
-    final Session(:profile) = SessionScope.of(context);
+    final Session(:profile, preferences: wishes) = SessionScope.of(context);
     final account = _accountOf(context);
     final isCarried = platform.use == DeviceUse.carried;
     return [
@@ -79,6 +80,13 @@ class ProfilePage extends StatelessWidget {
           label: t(isCarried ? 'ask_who_always' : 'ask_who'),
           icon: AppIcons.switchPerson,
           about: isCarried ? t('ask_who_always_about') : null,
+        ),
+      if (platform.startPage != null)
+        SettingRow.flag(
+          wishes.isOnStartPage,
+          label: t('start_page'),
+          icon: AppIcons.home,
+          about: t('start_page_about', {'app': appName}),
         ),
       if (profile.canChange)
         SettingRow(label: t('sign_out_elsewhere'), icon: AppIcons.signOutAll, onSelect: _signOutElsewhere),

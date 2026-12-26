@@ -11,6 +11,7 @@ import 'media_tree_link.dart';
 import 'platform/platform.dart';
 import 'scope.dart';
 import 'session_keeper.dart';
+import 'start_row_keeper.dart';
 import 'system_player_link.dart';
 
 /// What goes on for as long as the program runs, whether or not anybody sees a page of it: who is watching, what they
@@ -40,6 +41,9 @@ class Running with WidgetsBindingObserver {
         isSeen: () => _sight.isInSight,
       );
     }
+    if (services.platform.startPage case final StartPage page) {
+      _startRow = StartRowKeeper(services, page: page, session: session, isSeen: () => _sight.isInSight);
+    }
     // The last one, because with it the device takes everything here for ready.
     if (services.platform.systemPlayer case final SystemPlayer player) {
       _link = SystemPlayerLink(player: player, session: session, services: services, onRest: rest);
@@ -58,6 +62,7 @@ class Running with WidgetsBindingObserver {
   SystemPlayerLink? _link;
   DownloadKeeper? _downloads;
   MediaTreeLink? _treeLink;
+  StartRowKeeper? _startRow;
   void Function()? _stopReading;
 
   /// Whether what somebody asks for can be shown. While it is asked who they are, no page of theirs can be.
@@ -71,6 +76,7 @@ class Running with WidgetsBindingObserver {
     _link?.close();
     _treeLink?.close();
     _downloads?.close();
+    _startRow?.close();
     for (final stop in _stops) {
       stop();
     }
@@ -133,7 +139,13 @@ class Running with WidgetsBindingObserver {
       // on the disk, and a `PictureKeeper` gets back what is not.
       PaintingBinding.instance.imageCache.clear();
     }
-    _keeper?.hide();
+    unawaited(_leave());
+  }
+
+  /// The start page of a TV shows what the server knows by then.
+  Future<void> _leave() async {
+    await _keeper?.hide();
+    await _startRow?.renew();
   }
 
   void _onShow() {

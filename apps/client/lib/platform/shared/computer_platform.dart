@@ -132,6 +132,9 @@ abstract class ComputerPlatform implements ClientPlatform {
   AppLinks? get links => null;
 
   @override
+  StartPage? get startPage => null;
+
+  @override
   CastSearch? get castSearch =>
       LanCastSearch(findOwn: devBridgeUrl.isEmpty ? LanCastSearch.findOwnAddresses : LanCastSearch.findLoopback);
 

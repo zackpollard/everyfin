@@ -4,8 +4,10 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.view.WindowManager
+import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterEngineGroup
+import io.flutter.embedding.engine.dart.DartExecutor.DartEntrypoint
 
 /** Where the app has always kept which decoders show nothing. It was the page that did so. */
 private const val PREFERENCES = "MainActivity"
@@ -14,14 +16,21 @@ private const val PREFERENCES = "MainActivity"
  * Everything that needs no page: the app itself in its engine, the players, the sound, and what others are told about them. There
  * is one per process. A page borrows the engine and brings the window.
  */
-class Program private constructor(private val app: Context, flags: List<String>, isComingBack: Boolean) {
+class Program private constructor(
+    private val app: Context,
+    flags: List<String> = emptyList(),
+    isComingBack: Boolean = false,
+    /** What Dart begins with when nobody will ever see a page of it. */
+    private val work: String? = null,
+) {
     private val kind = findKind(app)
     private val isInHand = kind != Kind.TV
     val front = Front(app)
     val picture = Picture()
     val engine: FlutterEngine = FlutterEngineGroup(app, flags.toTypedArray())
         .createAndRunEngine(
-            FlutterEngineGroup.Options(app).setAutomaticallyRegisterPlugins(false).setDartEntrypointArgs(listOf(kind.word)),
+            FlutterEngineGroup.Options(app).setAutomaticallyRegisterPlugins(false).setDartEntrypointArgs(listOf(kind.word))
+                .setDartEntrypoint(findStart(work)),
         )
     private val messenger = engine.dartExecutor.binaryMessenger
     private val sound = Sound(app, messenger)
@@ -32,6 +41,9 @@ class Program private constructor(private val app: Context, flags: List<String>,
 
     /** Null on a TV. */
     private val titles = if (isInHand) Titles.of(app) else null
+
+    /** Null on everything but a TV, and on one without a start page that apps have something on. */
+    private val startPage = if (!isInHand && hasStartPage(app)) StartPage.of(app) else null
     private val blind = BlindDecoders(app.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE))
     private val receiver = findReceiver(app)
     private val abilities = Abilities(app, front, messenger, blind, receiver, isInHand)
@@ -58,6 +70,7 @@ class Program private constructor(private val app: Context, flags: List<String>,
         }
         outside?.take(this, messenger)
         titles?.take(this, messenger)
+        startPage?.take(messenger)
     }
 
     /** Whether the app itself wants the next Back. On a TV it always does: that may just put the screensaver away. */
@@ -134,6 +147,7 @@ class Program private constructor(private val app: Context, flags: List<String>,
         controls?.end()
         outside?.leave()
         titles?.leave()
+        startPage?.leave()
         sound.giveBack()
         installer.close()
         engine.destroy()
@@ -144,7 +158,23 @@ class Program private constructor(private val app: Context, flags: List<String>,
         private var now: Program? = null
 
         /** The [flags] are for the engine and count, like [isComingBack], only when this is what begins it. */
-        fun begin(context: Context, flags: List<String>, isComingBack: Boolean) =
-            now ?: Program(context.applicationContext, flags, isComingBack).also { now = it }
+        fun begin(context: Context, flags: List<String>, isComingBack: Boolean): Program {
+            endUnseen()
+            return now ?: Program(context.applicationContext, flags, isComingBack).also { now = it }
+        }
+
+        /** Dart does this [work] and nothing else, until [endUnseen] or until somebody wants to see the app. */
+        fun beginUnseen(context: Context, work: String) {
+            now = now ?: Program(context.applicationContext, work = work)
+        }
+
+        fun endUnseen() {
+            now?.takeIf { it.work != null }?.end()
+        }
+
+        private fun findStart(work: String?) = when (work) {
+            null -> DartEntrypoint.createDefault()
+            else -> DartEntrypoint(FlutterInjector.instance().flutterLoader().findAppBundlePath(), work)
+        }
     }
 }

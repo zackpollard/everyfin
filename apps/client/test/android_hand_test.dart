@@ -44,6 +44,7 @@ class _Phone {
     'hasYouTube': true,
     'hasSmallWindow': true,
     'hasCamera': true,
+    'hasStartPage': true,
     'car': 'away',
     'isComingBack': false,
   };
@@ -102,6 +103,7 @@ void main() {
     ('shared/host_code_reader', 'CodeReader'),
     ('shared/host_picture_chooser', 'PictureChooser'),
     ('shared/host_links', 'Links'),
+    ('android/android_start_page', 'StartPage'),
   ]) {
     test('$kotlin.kt answers all that $dart.dart asks', () {
       final asked = find(r"_channel\s*\.invoke\w+(?:<.+>)?\(\s*'(\w+)'", 'lib/platform/$dart.dart');
@@ -253,9 +255,13 @@ void main() {
     expect(sut.way.value.kind, NetworkKind.none);
   });
 
+  test('has nothing on a start page, which only TVs have', () async {
+    expect((await phone.load()).startPage, isNull);
+  });
+
   test('hears what other apps open in it, first of what it was opened with', () async {
     phone.link = 'https://everyfin.org/in#one';
-    final sut = (await phone.load()).links!;
+    final sut = (await phone.load()).links;
     final opened = <String>[];
     await sut.begin(opened.add);
     await phone.say('links', 'open', 'https://everyfin.org/in#two');

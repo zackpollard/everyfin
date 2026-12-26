@@ -53,6 +53,7 @@ class Device(
         "hasYouTube" to (findYouTube() != null),
         "hasSmallWindow" to hasSmallWindow(app),
         "hasCamera" to hasCamera(app),
+        "hasStartPage" to hasStartPage(app),
         "car" to car?.state?.word,
         "isComingBack" to isComingBack,
     )

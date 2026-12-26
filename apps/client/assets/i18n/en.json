@@ -1416,6 +1416,8 @@
   "split_versions_question": "Split into {count} films?",
   "sport": "Sport",
   "starring": "Starring {name}",
+  "start_page": "Show on the TV's start page",
+  "start_page_about": "What you've started. Not with a PIN, or while {app} asks who's watching.",
   "started": "Started",
   "stay": "Stay",
   "stereo": "Stereo",

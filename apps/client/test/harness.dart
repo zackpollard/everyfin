@@ -611,6 +611,33 @@ class FakeLinks implements AppLinks {
   }
 }
 
+/// The start page of a TV that has everything from everybody.
+class FakeStartPage implements StartPage {
+  List<StartTitle> titles = const [];
+  final pictures = <String, Uint8List>{};
+
+  /// What the TV calls when it wants to know what there is by now.
+  late Future<void> Function() renew;
+
+  @override
+  Future<List<String>> findMissing(List<String> names) async => [
+    for (final name in names)
+      if (!pictures.containsKey(name)) name,
+  ];
+
+  @override
+  Future<void> keepPicture(String name, Uint8List bytes) async => pictures[name] = bytes;
+
+  @override
+  Future<void> show(List<StartTitle> titles) async => this.titles = titles;
+
+  @override
+  Future<void> clear() async => titles = const [];
+
+  @override
+  void answer(Future<void> Function() onRenew) => renew = onRenew;
+}
+
 class FakeSmallWindow implements SmallWindow {
   FakeSmallWindow({this.takesApp = true});
 
@@ -859,6 +886,10 @@ class FakePlatform implements ClientPlatform, ServerDiscovery {
 
   @override
   FakeLinks? links;
+
+  /// Set before the start, or else the TV lets nobody put anything there.
+  @override
+  FakeStartPage? startPage;
 
   @override
   FakeNetwork? network;

@@ -14,7 +14,7 @@ void main() {
   Iterable<String> findAll(String pattern, String text) => RegExp(pattern).allMatches(text).map((match) => match[1]!);
 
   test(
-    'asks for the network, what Alexa needs, its own new versions, music and titles out of sight and codes, and for nothing else',
+    'asks for the network, what Alexa needs, its own new versions, music and titles out of sight, the start page and codes, and for nothing else',
     () {
       expect(findAll('<uses-permission android:name="([^"]+)"/>', manifest), [
         'android.permission.INTERNET',
@@ -30,9 +30,11 @@ void main() {
         'android.permission.RECEIVE_BOOT_COMPLETED',
         'android.permission.FOREGROUND_SERVICE_DATA_SYNC',
         'android.permission.POST_NOTIFICATIONS',
+        'com.android.providers.tv.permission.READ_EPG_DATA',
+        'com.android.providers.tv.permission.WRITE_EPG_DATA',
         'android.permission.CAMERA',
       ]);
-      expect(findAll('(<uses-permission)', manifest), hasLength(14));
+      expect(findAll('(<uses-permission)', manifest), hasLength(16));
     },
   );
 

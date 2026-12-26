@@ -35,6 +35,8 @@ assets/flutter_assets/shaders/ink_sparkle.frag
 assets/flutter_assets/shaders/stretch_effect.frag
 classes.dex
 com.amazon.permission.media.session.voicecommandcontrol
+com.android.providers.tv.permission.READ_EPG_DATA
+com.android.providers.tv.permission.WRITE_EPG_DATA
 kotlin-tooling-metadata.json
 kotlin/annotation/annotation.kotlin_builtins
 kotlin/collections/collections.kotlin_builtins

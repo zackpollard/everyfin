@@ -104,6 +104,7 @@ void main() {
       'ok',
       'on_tv',
       'sign_in_tv',
+      'start_page',
     };
 
     for (final (device, foreign) in [
