@@ -134,7 +134,7 @@ void main() {
         ..setMockMethodCallHandler(_kept, (_) async => {'who': 'Ada'})
         ..setMockMethodCallHandler(
           const MethodChannel('client/abilities'),
-          (_) async => {'plays': <String>[], 'chips': <String>[], 'hdr': <String>[]},
+          (_) async => {'plays': <String>[], 'chips': <String>[], 'hdr': <String>[], 'hasScreenRates': false},
         );
     });
 

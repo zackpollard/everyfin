@@ -87,7 +87,7 @@ class AppleAbilities {
 
   Future<void> _ask() async {
     try {
-      final facts = await channel.invokeMapMethod<String, List<Object?>>('describe', [
+      final facts = await channel.invokeMapMethod<String, Object?>('describe', [
         ..._videoTypes.values,
         ..._soundTypes.values,
       ]);
@@ -101,9 +101,10 @@ class AppleAbilities {
 
 /// Makes sense of what `Abilities.swift` has found out. AVPlayer names more than it has a chip for, and what a chip does not
 /// decode is too slow for a film, or stays dark.
-PlaybackCapabilities readCapabilities(Map<String, List<Object?>> facts) {
-  final (plays, chips) = ({...facts['plays']!}, {...facts['chips']!});
-  final screen = [...facts['hdr']!.cast<VideoRangeType>()];
+PlaybackCapabilities readCapabilities(Map<String, Object?> facts) {
+  List<T> list<T>(String name) => [...(facts[name]! as List<Object?>).cast<T>()];
+  final (plays, chips) = ({...list<String>('plays')}, {...list<String>('chips')});
+  final screen = list<VideoRangeType>('hdr');
   final sound = [
     for (final MapEntry(key: codec, value: type) in _soundTypes.entries)
       if (plays.contains(type)) codec,
@@ -160,6 +161,7 @@ PlaybackCapabilities readCapabilities(Map<String, List<Object?>> facts) {
     speeds: _speeds,
     pictureShapes: PictureShape.values,
     hdr: screen,
+    hasScreenRates: facts['hasScreenRates']! as bool,
     isReported: true,
   );
 }

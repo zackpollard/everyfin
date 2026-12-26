@@ -153,7 +153,7 @@ void main() {
         )
         ..setMockMethodCallHandler(
           AppleAbilities.channel,
-          (_) async => {'plays': <String>[], 'chips': <String>[], 'hdr': <String>[]},
+          (_) async => {'plays': <String>[], 'chips': <String>[], 'hdr': <String>[], 'hasScreenRates': false},
         );
       addTearDown(() {
         messenger

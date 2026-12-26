@@ -21,8 +21,9 @@ const _today = {
   'plays': _named,
   'chips': ['hevc', 'av1'],
   'hdr': ['DOVI', 'HDR10', 'HLG'],
+  'hasScreenRates': false,
 };
-const Map<String, List<String>> _oldest = {'plays': _named, 'chips': [], 'hdr': []};
+const _oldest = {'plays': _named, 'chips': <String>[], 'hdr': <String>[], 'hasScreenRates': false};
 
 void main() {
   final messenger = TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
@@ -59,6 +60,11 @@ void main() {
       expect(sut.map((support) => support.isUprightShown), everyElement(isTrue));
     });
   }
+
+  test('the screen goes along with a film only where its owner lets an Apple TV do that', () {
+    expect(readCapabilities(_today).hasScreenRates, isFalse);
+    expect(readCapabilities({..._today, 'hasScreenRates': true}).hasScreenRates, isTrue);
+  });
 
   test('a codec with a chip counts for nothing when AVPlayer does not know it', () {
     final sut = readCapabilities({

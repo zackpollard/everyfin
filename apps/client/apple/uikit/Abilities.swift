@@ -7,12 +7,13 @@ final class Abilities {
   private let channel: FlutterMethodChannel
   private var observer: NSObjectProtocol?
 
-  init(_ messenger: FlutterBinaryMessenger) {
+  /// Whether the screen goes along with the rate of a video. An Apple TV does, where its owner wants that.
+  init(_ messenger: FlutterBinaryMessenger, hasScreenRates: @escaping () -> Bool = { false }) {
     channel = FlutterMethodChannel(name: "client/abilities", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
       switch (call.method, call.arguments) {
       case ("describe", let types as [String]):
-        result(Self.describe(types))
+        result(Self.describe(types).merging(["hasScreenRates": hasScreenRates()]) { $1 })
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -26,7 +27,7 @@ final class Abilities {
     observer.map(NotificationCenter.default.removeObserver)
   }
 
-  private static func describe(_ types: [String]) -> [String: [String]] {
+  private static func describe(_ types: [String]) -> [String: Any] {
     let chips = ["hevc": kCMVideoCodecType_HEVC, "av1": kCMVideoCodecType_AV1]
     return [
       "plays": types.filter(AVURLAsset.isPlayableExtendedMIMEType),

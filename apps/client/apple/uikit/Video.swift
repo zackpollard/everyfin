@@ -22,9 +22,18 @@ struct Wish {
   let hasPicture: Bool
   let hasSound: Bool
   let frameRate: Double?
+  let mayScreenFollow: Bool
 
   /// Rather than a list of pieces.
   var isFile: Bool { address.pathExtension != "m3u8" }
+}
+
+/// What a screen has to know to show a video as it was made.
+struct Look {
+  let asset: AVAsset
+  let format: CMFormatDescription
+  /// Nil where the screen has to stay at its own.
+  let frameRate: Double?
 }
 
 /// A song that began by itself at the very end of the last one, with the player that both share.
@@ -263,8 +272,19 @@ final class Video {
     return Int(came.map { Double($0.numberOfBytesTransferred) * 8000 / $0.observedBitrate }.reduce(0, +))
   }
 
+  private var format: CMFormatDescription? {
+    findTracks(.video).first?.assetTrack?.formatDescriptions.first.map { $0 as! CMFormatDescription }
+  }
+
+  /// Nil for what only moves behind a page, which nobody knows the rate of.
+  var look: Look? {
+    guard let rate = wish.frameRate, let format else { return nil }
+
+    return Look(asset: item.asset, format: format, frameRate: wish.mayScreenFollow ? rate : nil)
+  }
+
   func describe() -> [String: Any?] {
-    let picture = findTracks(.video).first?.assetTrack?.formatDescriptions.first.map { $0 as! CMFormatDescription }
+    let picture = format
     let end = item.loadedTimeRanges.map(\.timeRangeValue).first { $0.containsTime(item.currentTime()) }?.end
     return [
       "hasPicture": layer?.isReadyForDisplay == true,

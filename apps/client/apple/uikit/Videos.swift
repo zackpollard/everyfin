@@ -17,6 +17,9 @@ final class Videos {
   private let overtime = Overtime()
   /// Whether that window is there, and stays.
   var needsPicture: () -> Bool = { false }
+  /// A video is about to begin, and does so once the screen suits it. Nothing more comes when the second one is called.
+  var suitScreen: (Look, @escaping () -> Void) -> Void = { $1() }
+  var restScreen: () -> Void = {}
   /// Somebody has pressed a button that iOS has for a video itself. The app has to know, and decides what comes of it.
   var onPress: ((String) -> Void)?
 
@@ -39,6 +42,7 @@ final class Videos {
 
     if method == "rest" {
       drop(successor)
+      restScreen()
       return result(nil)
     }
 
@@ -61,7 +65,11 @@ final class Videos {
     let finish: Video.Answer = { result($0.map(Self.failure)) }
     switch method {
     case "prepare":
-      video.prepare(from: about["start"] as! Int, finish)
+      video.prepare(from: about["start"] as! Int) { [unowned self] failure in
+        guard failure == nil, let look = video.look else { return finish(failure) }
+
+        suitScreen(look) { finish(nil) }
+      }
     case "seek":
       video.seek(to: about["to"] as! Int, finish)
     case "play":
@@ -100,7 +108,7 @@ final class Videos {
     let wish = Wish(
       address: address, agent: about["agent"] as! String, isGrowing: about["isGrowing"] as! Bool,
       hasPicture: about["hasPicture"] as! Bool, hasSound: about["hasSound"] as! Bool,
-      frameRate: about["frameRate"] as? Double)
+      frameRate: about["frameRate"] as? Double, mayScreenFollow: about["mayScreenFollow"] as! Bool)
     // A very short one may be over by now, and then it begins anew.
     if let song = successor, song.address != address || song.player.currentItem !== song.item {
       drop(song)

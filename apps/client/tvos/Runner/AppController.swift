@@ -6,6 +6,7 @@ final class AppController: UIViewController {
   private let engine = FlutterEngine(name: "app")
   private let flutter: FlutterViewController
   private let picture = PictureView()
+  private lazy var screen = ScreenMode(picture)
   /// They only listen to the app.
   private var helpers: [AnyObject] = []
 
@@ -17,8 +18,11 @@ final class AppController: UIViewController {
     let videos = Videos(messenger, picture: picture)
     videos.onPress = { controls.press($0) }
     super.init(nibName: nil, bundle: nil)
+    videos.suitScreen = { [unowned self] in screen.suit($0, $1) }
+    videos.restScreen = { [unowned self] in screen.rest() }
+    let screened = Abilities(messenger, hasScreenRates: { [unowned self] in screen.isMatching })
     helpers = [
-      Device(messenger, isComingBack: isComingBack), Kept(messenger), Abilities(messenger), Sound(messenger), controls, videos,
+      Device(messenger, isComingBack: isComingBack), Kept(messenger), screened, Sound(messenger), controls, videos,
       Keyboard(messenger) { [weak self] in self?.view },
     ]
     #if DEVELOPMENT
