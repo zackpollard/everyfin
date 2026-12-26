@@ -1,9 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
+import '../input/remote.dart';
+import '../platform/platform.dart';
+import '../scope.dart';
 import '../theme.dart';
+import 'focus_frame.dart';
 import 'tv_keyboard.dart';
 
-/// A line of text and what it is typed with. [controller] holds the text.
+/// A line of text and what it is typed with. [controller] holds the text. Where the TV has a keyboard for all apps, that
+/// one opens once the line is chosen.
 class TextInput extends StatelessWidget {
   const TextInput({
     super.key,
@@ -46,25 +53,93 @@ class TextInput extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: gap,
-    children: [
-      ValueListenableBuilder(
-        valueListenable: controller,
-        builder: (context, value, _) => _Field(value: isSecret ? '•' * value.text.length : value.text, hint: hint),
-      ),
-      TvKeyboard(
-        layout: layout,
+  Widget build(BuildContext context) {
+    final field = ValueListenableBuilder(
+      valueListenable: controller,
+      builder: (context, value, _) => _Field(value: isSecret ? '•' * value.text.length : value.text, hint: hint),
+    );
+    if (ServicesScope.of(context).platform.keyboard case final keyboard?) {
+      return _AskingField(
         focusNode: focusNode,
-        shortcuts: shortcuts,
-        onType: (text) => _change(controller.text + text),
-        onErase: () => _change(controller.text.characters.skipLast(1).string),
-        onDone: onDone,
+        ask: () => keyboard.type(title: hint, initial: controller.text, isSecret: isSecret),
+        onAnswer: (text) {
+          _change(text);
+          onDone?.call();
+        },
         onLeave: onLeave,
-      ),
-    ],
+        child: field,
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: gap,
+      children: [
+        field,
+        TvKeyboard(
+          layout: layout,
+          focusNode: focusNode,
+          shortcuts: shortcuts,
+          onType: (text) => _change(controller.text + text),
+          onErase: () => _change(controller.text.characters.skipLast(1).string),
+          onDone: onDone,
+          onLeave: onLeave,
+        ),
+      ],
+    );
+  }
+}
+
+/// A line that has its text from a [SystemKeyboard].
+class _AskingField extends StatefulWidget {
+  const _AskingField({
+    required this.focusNode,
+    required this.ask,
+    required this.onAnswer,
+    required this.onLeave,
+    required this.child,
+  });
+
+  final FocusNode? focusNode;
+  final Future<String?> Function() ask;
+  final ValueChanged<String> onAnswer;
+  final bool Function()? onLeave;
+  final Widget child;
+
+  @override
+  State<_AskingField> createState() => _AskingFieldState();
+}
+
+class _AskingFieldState extends State<_AskingField> {
+  bool _hasFocus = false;
+
+  Future<void> _ask() async {
+    final text = await widget.ask();
+    if (text != null && mounted) {
+      widget.onAnswer(text);
+    }
+  }
+
+  bool _onPress(RemotePress press) {
+    switch (press.key) {
+      case RemoteKey.select:
+        unawaited(_ask());
+        return true;
+      case RemoteKey.right:
+        return widget.onLeave?.call() ?? false;
+      case _:
+        return false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => RemoteArea(
+    focusNode: widget.focusNode,
+    isAutofocused: true,
+    onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
+    onPress: _onPress,
+    child: FocusFrame(isFocused: _hasFocus, child: widget.child),
   );
 }
 

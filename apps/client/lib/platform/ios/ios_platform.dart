@@ -119,6 +119,9 @@ class IosPlatform implements ClientPlatform {
   bool get hasTextInput => true;
 
   @override
+  SystemKeyboard? get keyboard => null;
+
+  @override
   bool get hasKeysOfComposing => true;
 
   @override

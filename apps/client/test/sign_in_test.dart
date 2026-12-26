@@ -71,6 +71,22 @@ void main() {
       await ctx.finish();
     });
 
+    testWidgets('types the password with the keyboard of the TV where that has one', (tester) async {
+      final ctx = await _startSignedOut(tester, {'POST /Users/AuthenticateByName': _newSession('t2')});
+      final keyboard = ctx.platform.keyboard = FakeKeyboard()..answers.addAll([null, 'pw']);
+      await ctx.press([select, select]);
+      expect(find.byType(SignInScreen), findsOneWidget);
+
+      await ctx.press([select]);
+
+      expect(
+        [for (final line in keyboard.asked) (line.title, line.isSecret)],
+        [('Password for Zed', true), ('Password for Zed', true)],
+      );
+      expect(ctx.services.accounts.active.value?.token, 't2');
+      await ctx.finish();
+    });
+
     testWidgets('is told when the account may not sign in now', (tester) async {
       final ctx = await _startSignedOut(tester, {'POST /Users/AuthenticateByName': 403});
 
@@ -138,6 +154,25 @@ void main() {
         expect(find.text('It answers at http://10.0.0.9:8096 now.'), findsOneWidget, reason: 'with $others');
         await ctx.finish();
       }
+    });
+
+    testWidgets('types its address with the keyboard of the TV where that has one', (tester) async {
+      final ctx = await _startSignedOut(tester, {'GET /System/Info/Public': _silence});
+      final keyboard = ctx.platform.keyboard = FakeKeyboard()..answers.add('http://server3');
+      await ctx.press([select]);
+      ctx.server.answers['GET /System/Info/Public'] = _newInfo();
+
+      await ctx.press([right, select]);
+
+      expect(keyboard.asked.first, (
+        title: 'Server address',
+        detail: '',
+        initial: 'http://server',
+        isSecret: false,
+        isAddress: true,
+      ));
+      expect(ctx.serverAddress, 'http://server3');
+      await ctx.finish();
     });
 
     testWidgets('can be given its address by hand', (tester) async {

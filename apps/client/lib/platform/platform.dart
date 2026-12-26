@@ -380,6 +380,18 @@ abstract interface class TitleKeeping {
   Stream<void> get wakes;
 }
 
+/// The keyboard that the system of a TV has for all its apps. It fills the screen for one line of text.
+abstract interface class SystemKeyboard {
+  /// With a word of help in [detail]. Returns null when somebody leaves it.
+  Future<String?> type({
+    required String title,
+    String detail = '',
+    String initial = '',
+    bool isSecret = false,
+    bool isAddress = false,
+  });
+}
+
 /// What people can use the app with, besides a remote.
 typedef AtHand = ({bool touch, bool pointer, bool keyboard});
 
@@ -444,6 +456,9 @@ abstract interface class ClientPlatform {
 
   /// Whether texts are typed with keys, or with a keyboard that the system shows. Otherwise the app has one of its own.
   bool get hasTextInput;
+
+  /// Types whole lines in place of the one that the app has. Null where there is none.
+  SystemKeyboard? get keyboard;
 
   /// Whether the app is shown the keys as well that someone chooses the right words with, as in Japanese. Elsewhere only
   /// those come that this had no use for.

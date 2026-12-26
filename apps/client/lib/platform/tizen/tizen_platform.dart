@@ -127,6 +127,9 @@ class TizenPlatform implements ClientPlatform {
   bool get hasTextInput => false;
 
   @override
+  SystemKeyboard? get keyboard => null;
+
+  @override
   bool get hasKeysOfComposing => false;
 
   @override

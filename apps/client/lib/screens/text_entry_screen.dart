@@ -4,6 +4,7 @@ import '../app.dart';
 import '../components/room.dart';
 import '../components/text_input.dart';
 import '../components/tv_keyboard.dart';
+import '../platform/platform.dart';
 import '../scope.dart';
 import '../theme.dart';
 import 'form_screen.dart';
@@ -19,7 +20,18 @@ Future<String?> enterText(
   List<String> shortcuts = const [],
   TextInputType keyboard = TextInputType.text,
 }) async {
-  if (ServicesScope.of(context).platform.hasTextInput) {
+  final platform = ServicesScope.of(context).platform;
+  if (platform.keyboard case final SystemKeyboard system?) {
+    return system.type(
+      title: title,
+      detail: detail,
+      initial: initial,
+      isSecret: isSecret,
+      isAddress: keyboard == TextInputType.url,
+    );
+  }
+
+  if (platform.hasTextInput) {
     final line = FormLine(
       label: title,
       initial: initial,

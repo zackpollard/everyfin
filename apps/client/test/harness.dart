@@ -702,6 +702,24 @@ class FakeIconChoice implements IconChoice {
   }
 }
 
+/// Answers each line with the next of the [answers], and remembers what was asked.
+class FakeKeyboard implements SystemKeyboard {
+  final answers = <String?>[];
+  final asked = <({String title, String detail, String initial, bool isSecret, bool isAddress})>[];
+
+  @override
+  Future<String?> type({
+    required String title,
+    String detail = '',
+    String initial = '',
+    bool isSecret = false,
+    bool isAddress = false,
+  }) async {
+    asked.add((title: title, detail: detail, initial: initial, isSecret: isSecret, isAddress: isAddress));
+    return answers.removeAt(0);
+  }
+}
+
 class FakeSleep implements SleepWatch {
   late Future<void> Function() fallAsleep;
   late void Function() wakeUp;
@@ -808,6 +826,9 @@ class FakePlatform implements ClientPlatform, ServerDiscovery {
 
   @override
   bool hasTextInput = false;
+
+  @override
+  FakeKeyboard? keyboard;
 
   @override
   bool hasKeysOfComposing = true;

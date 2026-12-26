@@ -125,6 +125,9 @@ class AndroidPlatform implements ClientPlatform {
   bool get hasTextInput => _hand != null;
 
   @override
+  SystemKeyboard? get keyboard => null;
+
+  @override
   bool get hasKeysOfComposing => false;
 
   @override

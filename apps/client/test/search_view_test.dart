@@ -49,6 +49,28 @@ void main() {
   /// From A to the end of its row, and on to what is beside the keyboard.
   const toResults = [right, right, right, right, right, right];
 
+  testWidgets('has its words from the keyboard of the TV where that has one', (tester) async {
+    final ctx = TestContext(tester, answers());
+    final keyboard = ctx.platform.keyboard = FakeKeyboard()..answers.addAll(['film', null]);
+    await ctx.start();
+    await ctx.press([up, left, select]);
+    expect(find.byType(TvKeyboard), findsNothing);
+
+    await ctx.press([select]);
+    await ctx.settle();
+    expect(keyboard.asked.single, (title: 'Search', detail: '', initial: '', isSecret: false, isAddress: false));
+    expect(titles(tester), ['Films', 'People']);
+
+    // What was left with Back stays as it was.
+    await ctx.press([select]);
+    expect(keyboard.asked.last.initial, 'film');
+    expect(titles(tester), ['Films', 'People']);
+
+    await ctx.press([right]);
+    expect(highlighted(tester), 'Film 0');
+    await ctx.finish();
+  });
+
   testWidgets('offers something to pick before anything is typed', (tester) async {
     final ctx = await open(tester);
 
