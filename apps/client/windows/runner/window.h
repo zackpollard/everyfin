@@ -8,6 +8,7 @@
 
 #include "device.h"
 #include "full_screen.h"
+#include "links.h"
 #include "media_controls.h"
 #include "sleep_watch.h"
 #include "video_layer.h"
@@ -54,6 +55,7 @@ class Window {
   std::unique_ptr<SleepWatch> sleep_;
   std::unique_ptr<VideoLayer> video_;
   std::unique_ptr<MediaControls> controls_;
+  std::unique_ptr<Links> links_;
 };
 
 #endif  // RUNNER_WINDOW_H_

@@ -3,6 +3,7 @@
 #include <commctrl.h>
 #include <dwmapi.h>
 
+#include <string>
 #include <string_view>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -134,6 +135,7 @@ void Window::AddFlutter(const WindowPlace& place) {
   sleep_ = std::make_unique<SleepWatch>(engine->messenger());
   video_ = std::make_unique<VideoLayer>(engine->messenger(), handle_, view);
   controls_ = std::make_unique<MediaControls>(engine->messenger(), handle_);
+  links_ = std::make_unique<Links>(engine->messenger());
 
   SetParent(view, handle_);
   SetWindowSubclass(view, pass_on, 0, reinterpret_cast<DWORD_PTR>(controls_.get()));
@@ -228,6 +230,13 @@ LRESULT Window::Answer(UINT message, WPARAM wide, LPARAM low) {
     }
 
     BringForward();
+    return TRUE;
+  }
+
+  // From another copy, which was started with an address and is gone after this.
+  if (message == WM_COPYDATA) {
+    const auto& parcel = *reinterpret_cast<const COPYDATASTRUCT*>(low);
+    links_->Open(std::string(static_cast<const char*>(parcel.lpData), parcel.cbData));
     return TRUE;
   }
 

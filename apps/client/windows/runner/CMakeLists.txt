@@ -7,6 +7,7 @@ add_executable(${BINARY_NAME} WIN32
   "full_screen.cc"
   "graphics_watch.cc"
   "icon.cc"
+  "links.cc"
   "media_controls.cc"
   "message_loop.cc"
   "next_copy.cc"

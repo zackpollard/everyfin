@@ -51,6 +51,14 @@ Source: "{#Bundle}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs cre
 [Icons]
 Name: "{autoprograms}\{#Name}"; Filename: "{app}\everyfin.exe"; AppUserModelID: "{#Id}"
 
+#if Suffix == ""
+[Registry]
+; Another app opens a title with such an address, see docs/addresses.md.
+Root: HKCU; Subkey: "Software\Classes\everyfin"; ValueType: string; ValueData: "URL:{#Name}"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\everyfin"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\everyfin\shell\open\command"; ValueType: string; ValueData: """{app}\everyfin.exe"" ""%1"""
+#endif
+
 [Run]
 Filename: "{app}\everyfin.exe"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
 

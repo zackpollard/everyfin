@@ -1,6 +1,9 @@
 #include <shobjidl_core.h>
 #include <windows.h>
 
+#include <string>
+
+#include "links.h"
 #include "window.h"
 
 namespace {
@@ -9,6 +12,17 @@ namespace {
 constexpr DWORD kPatience = 10'000;
 constexpr DWORD kStep = 50;
 constexpr UINT kAnswerLimit = 1'000;
+
+// Has the copy that runs open what this one was started with, if it was with an address.
+void pass_on_address(HWND other) {
+  std::string address = Links::FindAddress();
+  if (address.empty()) {
+    return;
+  }
+
+  COPYDATASTRUCT parcel = {0, static_cast<DWORD>(address.size()), address.data()};
+  SendMessageTimeout(other, WM_COPYDATA, 0, reinterpret_cast<LPARAM>(&parcel), SMTO_ABORTIFHUNG, kAnswerLimit, nullptr);
+}
 
 // Has the copy that runs come to the front. Returns false when there is none yet, or it is about to go.
 bool bring_other_forward() {
@@ -23,6 +37,9 @@ bool bring_other_forward() {
   AllowSetForegroundWindow(process);
   DWORD_PTR is_shown = FALSE;
   SendMessageTimeout(other, Window::ShowMessage(), 0, 0, SMTO_ABORTIFHUNG, kAnswerLimit, &is_shown);
+  if (is_shown) {
+    pass_on_address(other);
+  }
   return is_shown;
 }
 
