@@ -71,17 +71,17 @@ Future<void> _changePerson(BuildContext pages, TitleWish wish, List<Account> peo
 
 Future<void> _open(BuildContext pages, Session session, TitleAddress address) async {
   final player = session.player;
-  ServicesScope.of(pages).idle.touch();
-  if (player.hasVideo && player.state.value.item?.id == address.itemId) {
+  // Only the last one counts, so nothing starts any more that was on its way before this.
+  var asked = player.ask();
+  bool isWanted() => asked == player.asked.value && pages.mounted;
+  if (address.isPlaying && player.hasVideo && player.state.value.item?.id == address.itemId) {
     // It is there still, where it was left.
-    return address.isPlaying ? player.unpause() : null;
+    return player.unpause();
   }
 
-  // Something else may be asked for before the server has answered. Only a page leaves alone what was asked for before.
-  final asked = address.isPlaying ? player.ask() : player.asked.value;
   await attempt(pages, () async {
     final item = await _find(session, address.itemId);
-    if (asked != player.asked.value || !pages.mounted) {
+    if (!isWanted()) {
       return;
     }
 
@@ -95,8 +95,14 @@ Future<void> _open(BuildContext pages, Session session, TitleAddress address) as
     }
 
     // Its page would lie over a video that goes on.
-    await (player.hasVideo ? player.stop() : null);
-    session.commands.screen?.show(item);
+    if (player.hasVideo) {
+      final stopped = player.stop();
+      asked = player.asked.value;
+      await stopped;
+    }
+    if (isWanted()) {
+      session.commands.screen?.show(item);
+    }
   });
 }
 

@@ -1437,6 +1437,7 @@ On phones, tablets and computers. A TV has none of it, and no setting for it.
 
 - Another app can have the client open any title, or go on playing it, by an address with the ID of the server and that of the title. [addresses.md](addresses.md) has it for each system.
 - Nobody gets past a PIN or the question who is watching by that. The title waits up to five minutes for whoever answers, and is then forgotten. Asking for one counts as a press on the remote: when that would ask for the PIN after a while in which nobody touched it, so does this.
+- Without playing, its page also takes the place of a video, even when that is the same title. Of several addresses in a row only the last one counts, whichever the server answers first.
 - When nobody on the device is signed in to that server, the page says so. When only somebody else is, it asks whether they want to go on. When the title is gone, or whoever is there may not see it, both look alike.
 - An address that is not one of ours, or only half of one, is nothing.
 - The app that asked hears nothing of all this.

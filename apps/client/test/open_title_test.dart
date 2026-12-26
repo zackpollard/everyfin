@@ -103,6 +103,16 @@ void main() {
     await ctx.finish();
   });
 
+  testWidgets('the page of what plays takes its place as well', (tester) async {
+    final ctx = await _start(tester, first: _address('m1'));
+
+    await ctx.open(_address('m1', isPlaying: false));
+
+    expect(ctx.session.player.hasVideo, isFalse);
+    expect(_page.hitTestable(), findsOneWidget);
+    await ctx.finish();
+  });
+
   testWidgets('what is open already only goes on', (tester) async {
     final ctx = await _start(tester, first: _address('m1'));
     await ctx.session.player.pause();
@@ -114,18 +124,77 @@ void main() {
     await ctx.finish();
   });
 
-  testWidgets('of two that are opened at once only the last one plays', (tester) async {
-    final ctx = await _start(tester);
-    final late = Completer<Object?>();
-    ctx.server.answers['GET /Items/m2'] = late;
-    await ctx.open(_address('m2'));
-    await ctx.open(_address('m1'));
-    late.complete(newFilm(2));
-    await ctx.settle();
+  group('of two that are opened at once only the last one counts, whichever is answered first:', () {
+    Future<TestContext> openBoth(WidgetTester tester, {required String slow, required String quick}) async {
+      final ctx = await _start(tester);
+      final late = Completer<Object?>();
+      ctx.server.answers['GET /Items/m2'] = late;
+      await ctx.open(slow);
+      await ctx.open(quick);
+      late.complete(newFilm(2));
+      await ctx.settle();
+      return ctx;
+    }
 
-    expect(ctx.session.player.state.value.item?.id, 'm1');
-    expect(ctx.played, hasLength(1));
-    await ctx.finish();
+    for (final isPlaying in [true, false]) {
+      final before = isPlaying ? 'one to play' : 'a page';
+      testWidgets('$before, then one to play', (tester) async {
+        final ctx = await openBoth(
+          tester,
+          slow: _address('m2', isPlaying: isPlaying),
+          quick: _address('m1'),
+        );
+
+        expect(ctx.session.player.state.value.item?.id, 'm1');
+        expect(ctx.played, hasLength(1));
+        await ctx.finish();
+      });
+
+      testWidgets('$before, then a page', (tester) async {
+        final ctx = await openBoth(
+          tester,
+          slow: _address('m2', isPlaying: isPlaying),
+          quick: _address('m1', isPlaying: false),
+        );
+
+        expect(tester.widget<DetailsScreen>(_page.hitTestable()).itemId, 'm1');
+        expect(ctx.played, isEmpty);
+        await ctx.finish();
+      });
+    }
+
+    testWidgets('a series whose next episode is still looked for, then a page', (tester) async {
+      final ctx = await _start(tester);
+      final late = Completer<Object?>();
+      ctx.server.answers
+        ..['GET /Items/a'] = <String, Object?>{'Id': 'a', 'Type': 'Series', 'Name': 'Some Series'}
+        ..['GET /Shows/NextUp'] = late;
+      await ctx.open(_address('a'));
+      await ctx.open(_address('m1', isPlaying: false));
+      late.complete(
+        newPage([
+          newFilm(2, extra: {'Type': 'Episode', 'SeriesId': 'a'}),
+        ]),
+      );
+      await ctx.settle();
+
+      expect(_page.hitTestable(), findsOneWidget);
+      expect(ctx.played, isEmpty);
+      await ctx.finish();
+    });
+
+    testWidgets('a page that waits for the end of a film, then another film', (tester) async {
+      final ctx = await _start(tester, first: _address('m1'));
+      final ending = ctx.platform.player.sessions.single.holdClose = Completer<void>();
+      await ctx.open(_address('m3', isPlaying: false));
+      await ctx.open(_address('m2'));
+      ending.complete();
+      await ctx.settle();
+
+      expect(ctx.session.player.state.value.item?.id, 'm2');
+      expect(_page, findsNothing);
+      await ctx.finish();
+    });
   });
 
   testWidgets('it says so when the title is gone, or not for this person', (tester) async {
