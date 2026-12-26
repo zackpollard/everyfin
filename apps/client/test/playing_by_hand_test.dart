@@ -232,6 +232,20 @@ void main() {
     await ctx.finish();
   });
 
+  testWidgets('the first finger after keys moves the song too', (tester) async {
+    final ctx = await _listen(tester);
+    await ctx.press([up]);
+    expect(ctx.services.hands!.hasFinger, isFalse);
+
+    final line = tester.getRect(find.byType(LineMouse));
+    await ctx.fingers.pull(line.centerLeft + const Offset(20, 0), line.center);
+    await ctx.settle();
+
+    final length = ctx.session.player.playback.state.value.duration;
+    expect(ctx.playing.log.last, 'seek ${length.inSeconds ~/ 2}');
+    await ctx.finish();
+  });
+
   testWidgets('pause is white for a finger, and where the keys are for those', (tester) async {
     final ctx = await _listen(tester);
     Color? ground() {

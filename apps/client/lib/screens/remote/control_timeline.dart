@@ -159,16 +159,17 @@ class _ControlTimelineState extends State<ControlTimeline> {
       focusNode: widget.focusNode,
       onPress: _onPress,
       onFocusChange: (hasFocus) => setState(() => _hasFocus = hasFocus),
-      child: areFingers ? _tell(line) : line,
+      child: _tell(line, isSpoken: areFingers),
     );
   }
 
   /// Someone who cannot see the line goes along it in steps.
-  Widget _tell(Widget line) => SpokenLine(
+  Widget _tell(Widget line, {required bool isSpoken}) => SpokenLine(
     item: _remote.item,
     value: formatClock(_target ?? _remote.position),
     valueAfter: (direction) => formatClock(_placeAfter(_stepOf(direction))),
     onStep: _remote.playState.canSeek ?? false ? _move : null,
+    isSpoken: isSpoken,
     child: line,
   );
 }

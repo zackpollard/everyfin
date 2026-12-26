@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:jellyfin_api/jellyfin_api.dart';
 
@@ -12,6 +13,7 @@ class SpokenLine extends StatelessWidget {
     required this.value,
     required this.valueAfter,
     required this.onStep,
+    this.isSpoken = true,
     required this.child,
   });
 
@@ -23,11 +25,21 @@ class SpokenLine extends StatelessWidget {
 
   /// Null where nobody can go along it.
   final ValueChanged<int>? onStep;
+
+  /// Whether anything is said. Where that changes with the hand in use this stays around the line: one that is built anew
+  /// loses the finger that takes hold of it.
+  final bool isSpoken;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
+  Widget build(BuildContext context) => Semantics.fromProperties(
+    container: isSpoken,
+    excludeSemantics: isSpoken,
+    properties: isSpoken ? _words : const SemanticsProperties(),
+    child: child,
+  );
+
+  SemanticsProperties get _words => SemanticsProperties(
     slider: true,
     label: switch (item) {
       BaseItemDto(type: BaseItemKind.audioBook) => t('place_in_book'),
@@ -39,7 +51,5 @@ class SpokenLine extends StatelessWidget {
     decreasedValue: onStep == null ? null : valueAfter(-1),
     onIncrease: onStep == null ? null : () => onStep!(1),
     onDecrease: onStep == null ? null : () => onStep!(-1),
-    excludeSemantics: true,
-    child: child,
   );
 }

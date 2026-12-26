@@ -33,6 +33,10 @@ final _ours = [for (final command in RemoteCommands.supported) command.value];
 /// As little as a Chromecast can do.
 const _least = ['SetVolume', 'Mute', 'Unmute'];
 
+/// How far into the film it leads.
+double _shareOf(ApiRequest seek) =>
+    int.parse(seek.uri.queryParameters['seekPositionTicks']!) / BaseItemDto(newPlayingFilm(3)).runtime!.inTicks;
+
 void main() {
   final strip = find.byType(DeviceStrip);
 
@@ -263,9 +267,20 @@ void main() {
       final line = tester.getRect(find.descendant(of: find.byType(ControlTimeline), matching: find.byType(LineMouse)));
       await ctx.fingers.pull(line.centerLeft + const Offset(20, 0), line.center);
       await ctx.settle();
-      final place = ctx.server.to('/Sessions/s2/Playing/Seek').last.uri.queryParameters['seekPositionTicks'];
-      final length = BaseItemDto(newPlayingFilm(3)).runtime!;
-      expect(int.parse(place!) / length.inTicks, closeTo(0.5, 0.01));
+      expect(_shareOf(ctx.server.to('/Sessions/s2/Playing/Seek').last), closeTo(0.5, 0.01));
+      await ctx.finish();
+    });
+
+    testWidgets('jumps along the line with the first finger after keys too', (tester) async {
+      final ctx = await control(tester);
+      ctx.services.hands!.useKeys();
+      await ctx.settle();
+
+      final line = tester.getRect(find.descendant(of: find.byType(ControlTimeline), matching: find.byType(LineMouse)));
+      await ctx.fingers.pull(line.centerLeft + const Offset(20, 0), line.center);
+      await ctx.settle();
+
+      expect(_shareOf(ctx.server.to('/Sessions/s2/Playing/Seek').single), closeTo(0.5, 0.01));
       await ctx.finish();
     });
 

@@ -84,7 +84,7 @@ class _SongTimelineState extends State<SongTimeline> {
           playback.position,
           playback.state,
           _scrubber.target,
-        ], builder: (context) => Hands.areFingers(context) ? _tell(_buildLine()) : _buildLine()),
+        ], builder: (context) => _tell(_buildLine())),
       ),
     );
   }
@@ -134,6 +134,7 @@ class _SongTimelineState extends State<SongTimeline> {
       onStep: widget.player.canSeek && duration > Duration.zero
           ? (direction) => unawaited(widget.player.seekBy(step * direction))
           : null,
+      isSpoken: Hands.areFingers(context),
       child: line,
     );
   }
