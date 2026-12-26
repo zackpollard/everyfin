@@ -293,7 +293,7 @@ class Home {
   List<Shelf> _shelvesFor(HomeSection section, List<BaseItemDto> views) => switch (section) {
     HomeSection.none => const [],
     _ when _preferences.isNextUpMerged.value && _merged.contains(section) => [
-      Shelf(id: 'keep watching', kind: ShelfKind.keepWatching, load: _getKeepWatching, logger: _logger),
+      Shelf(id: 'keep watching', kind: ShelfKind.keepWatching, load: _getMerged, logger: _logger),
     ],
     _ when section.isLiveTv && !(_profile.policy?.enableLiveTvAccess ?? false) => const [],
     HomeSection.libraries || HomeSection.libraryButtons => [Shelf.of(views, id: section.name, kind: section.kind!)],
@@ -408,7 +408,10 @@ class Home {
     enableTotalRecordCount: false,
   )).items;
 
-  Future<List<BaseItemDto>> _getKeepWatching() async {
+  Future<List<BaseItemDto>> _getMerged() async => [for (final (:item, date: _) in await getKeepWatching()) item];
+
+  /// All of it in one list, by when they last watched it.
+  Future<List<WatchedItem>> getKeepWatching() async {
     final [started, nextUp, watched] = await Future.wait([
       getResume(MediaType.video),
       getNextUp(),

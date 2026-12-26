@@ -15,7 +15,7 @@ void main() {
     List<BaseItemDto> started = const [],
     List<BaseItemDto> nextUp = const [],
     List<BaseItemDto> watched = const [],
-  }) => [for (final item in keepWatching(started: started, nextUp: nextUp, watched: watched)) item.id];
+  }) => [for (final (:item, date: _) in keepWatching(started: started, nextUp: nextUp, watched: watched)) item.id];
 
   group('keepWatching', () {
     test('mixes both lists by when something was watched, instead of putting one after the other', () {
