@@ -36,6 +36,7 @@ class _Page implements StartPage {
   Future<void> clear() async {
     calls.add('clear');
     titles = null;
+    pictures.clear();
   }
 
   @override
@@ -145,6 +146,20 @@ void main() {
 
           expect(ctx.shown, isNull);
           expect(ctx.page.calls.where((call) => call == 'clear'), hasLength(1));
+        });
+
+        test('$moment, with a picture that was still on its way', () async {
+          final held = Completer<Uint8List>();
+          final ctx = _Context(people: [_amy, _ben], last: _amy.id)..load = (_) => held.future;
+          final renewed = ctx.sut.renew();
+          await pumpEventQueue();
+
+          await change(ctx);
+          held.complete(Uint8List(1));
+          await renewed;
+
+          expect(ctx.page.pictures, isEmpty);
+          expect(ctx.shown, isNull);
         });
       }
     });

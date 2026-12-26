@@ -81,7 +81,7 @@ class StartRow {
         StartTitle.of(watched, serverId: owner.serverId),
     ];
     if (attempt == _attempt) {
-      await _fetchPictures(owner, titles);
+      await _fetchPictures(owner, titles, attempt);
     }
     // Somebody else may be here by now.
     if (attempt == _attempt) {
@@ -93,15 +93,17 @@ class StartRow {
   static bool _suits(BaseItemDto item) =>
       item.type == BaseItemKind.movie || item.type == BaseItemKind.episode && !item.isMissing;
 
-  Future<void> _fetchPictures(Account owner, List<StartTitle> titles) async {
+  Future<void> _fetchPictures(Account owner, List<StartTitle> titles, int attempt) async {
     final pictures = {for (final title in titles) ?title.pictureName: title.picture!};
     final missing = await _page.findMissing([...pictures.keys]);
-    await [for (final name in missing) _fetchPicture(owner, name, pictures[name]!)].wait;
+    await [for (final name in missing) _fetchPicture(owner, name, pictures[name]!, attempt)].wait;
   }
 
-  Future<void> _fetchPicture(Account owner, String name, Artwork picture) async {
+  Future<void> _fetchPicture(Account owner, String name, Artwork picture, int attempt) async {
     try {
-      await _page.keepPicture(name, await _loadPicture(owner, picture));
+      final bytes = await _loadPicture(owner, picture);
+      // Other apps can read it from then on, and it may have become somebody's secret since.
+      await (attempt == _attempt ? _page.keepPicture(name, bytes) : null);
     } on Exception catch (error) {
       _logger.debug('A title on the start page has no picture: $error');
     }
