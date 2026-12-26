@@ -97,6 +97,7 @@ The official app has none of this. It needs Seerr beside the server.
 | Profile, password, playback, subtitle, home and display settings | Yes | Yes, with a search in them |
 | Texts and pictures in a larger size | Yes | Yes, as large as the phone wants its texts, or by a level of its own |
 | Adding a profile picture | No, a TV has no files to pick | Yes, with the part of it that everybody sees |
+| What somebody is in the middle of, on the start page of the device | On Android TV and Google TV, not on a Fire TV, an Apple TV, Samsung or LG | No, phones have no such place |
 | Screensaver | Yes | No, a phone darkens its screen by itself |
 | Server administration | No, that stays in the web dashboard | In the browser, with a way there from the settings |
 | Languages other than English | Not yet | Not yet |

@@ -21,3 +21,48 @@ startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("everyfin://title/$server/$ti
 ```
 
 `adb shell am start -a android.intent.action.VIEW -d 'everyfin://title/<server>/<title>?play=1'` does the same from a computer.
+
+## On iPhones, iPads, the Mac and the Apple TV
+
+It is an address as any other. iOS asks whoever pressed a link to it in a browser first.
+
+```swift
+UIApplication.shared.open(URL(string: "everyfin://title/\(server)/\(title)?play=1")!)
+```
+
+In a terminal on a Mac: `open 'everyfin://title/<server>/<title>?play=1'`.
+
+## On Linux and Windows
+
+The desktop knows the address once the app is installed. On Linux the desktop file says so, which an AppImage only brings to the desktop with a program such as AppImageLauncher. On Windows the installer does it, and the portable version does not.
+
+- Linux: `xdg-open 'everyfin://title/<server>/<title>?play=1'`
+- Windows: `start "" "everyfin://title/<server>/<title>?play=1"`
+
+Both also take it as their one argument: `everyfin 'everyfin://…'`. Where the app runs already, that one opens it.
+
+## On TVs of Samsung
+
+There an app starts another one by its ID, and hands it data under a name. As on Samsung's own start page the name is `PAYLOAD`, and the address stands in it as `values`:
+
+```js
+var payload = JSON.stringify({ values: 'everyfin://title/' + server + '/' + title + '?play=1' });
+var data = new tizen.ApplicationControlData('PAYLOAD', [payload]);
+var wish = new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/default', null, null, null, [data]);
+tizen.application.launchAppControl(wish, 'org.everyfin');
+```
+
+This needs the privilege `http://tizen.org/privilege/application.launch`.
+
+## On TVs of LG
+
+There it is a parameter with the name that LG has for it, `contentTarget`:
+
+```js
+webOS.service.request('luna://com.webos.applicationManager', {
+  method: 'launch',
+  parameters: { id: 'org.everyfin', params: { contentTarget: 'everyfin://title/' + server + '/' + title + '?play=1' } },
+});
+```
+
+From a computer: `ares-launch org.everyfin -p '{"contentTarget": "everyfin://title/<server>/<title>?play=1"}'`.
