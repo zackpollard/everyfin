@@ -521,6 +521,22 @@ The host is a small program in Kotlin (`apps/client/android`) with one page that
 - **It runs from Android 7.1 on.** Each version of the app counts higher than the last for Android as well: 1.2.3 is 10203.
 - **It is built in a container** from exact versions of Flutter, Gradle, its plugins and Google's tools. What Gradle fetches for that, about 500 parts, is in `gradle/verification-metadata.xml` with checksums, and anything else stops the build.
 
+### The start page of a TV
+
+Android has one list for all apps, `TvContract.WatchNextPrograms`, from version 8 on. Google's start page shows it, and others can read it. `StartRow` in the core decides what may stand there and `StartPage.kt` writes it down.
+
+- **Whose it is** has one answer (`AccountStore.unguarded`): whoever was there last, as long as anybody who opens the app is taken for them. So the rules about PINs are not told a second time. Whenever that answer changes, the row goes at once, before a server is asked for another. Every start of a program also clears it when nobody may have one, in case the last program was ended in between.
+- **When:** as somebody leaves the app, after the server has heard where they stopped. And every two hours by a job of Android, which starts the program at an entry of its own (`renewStartPage`), without a page and a session. In an emulator that took 0.3 s and as much of a processor. While somebody has the app in front of them the job does nothing.
+- **Only what is different is written**, because the start page draws the rest anew and Google asks for it. Each row has the hash of what it was made of.
+- **What somebody takes away** is told to nobody. Google's page deletes the row, others may only hide it (`browsable`). So the app remembers what it has put there and when that was watched last. What is gone although it did not take it away stays away until it was watched again.
+- **Pictures** are in a folder of the app, and a provider hands out those and nothing else (`StartPictures`). An address on the server would have needed the sign-in in it, and another app would have asked the server at any time.
+- **A press** comes back as [the address of a title](addresses.md), with the name of our own page, so no other app can answer it.
+- **What Google's page does with it** (Android TV 16, seen in an emulator): "Play Next" is switched off there until somebody turns it on under "Customize your Home screen". What was changed or taken away shows at once, but titles that are new in the row sometimes only with the next change or after the TV was off. Free My TV shows it all without a change.
+
+### A title from outside
+
+`TitleAddress` in the core reads and writes the one address that all systems share. What the host of a system is started with comes in through `ClientPlatform.links`, the same way as the links for [letting people in](#letting-people-in-on-another-device), and `LinkHost` tells the two apart. A title becomes a wish (`Services.titleWish`) that lies there until somebody is in: the page that asks for a PIN or for the person does not know of it, and so cannot let anybody past. Whoever comes in on that server takes it (`openWishedTitle`). If nobody answers within five minutes it is gone, so that no film begins in front of somebody who came for another one.
+
 ### Android on phones and tablets
 
 It is the same file as for TVs. The host finds out once, before Dart begins, what it runs on (`Kind.kt`) and says so to `main`. Without a touchscreen it is a TV, unless it is a computer. A box at a TV may name one among its features, so that shops hold back no apps from it. So the host goes by what is connected, which Android tells every app at its start. A tablet begins at 600 points for the shorter side, as for Android itself, and what folds is a phone. On a TV nothing of what follows is even made (`Hand.kt`).

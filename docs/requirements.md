@@ -1375,6 +1375,30 @@ On phones, tablets and computers. A TV has none of it, and no setting for it.
 
 **Check:** `tool/test_webos_player.sh` makes an app that passes on a TV. Play a film from its middle, jump ten times, change the sound, and pick 1.5 as the speed. Change the channel five times in a row, and as fast as the remote goes. Play a running recording from the beginning and jump up to now. Open and close a film twenty times, with someone at the TV who can pull its plug. Close the app in the middle of a film, and press Home in the middle of another one: the TV shows its own pages, without sound.
 
+## From outside of the app
+
+### HOM-1: on the start page of a TV
+
+- On a TV with Android TV or Google TV, what somebody is in the middle of stands on the start page of the TV as well, in the row that Google calls "Watch Next", "Play Next" or "Continue watching": films, and the episode a series goes on with, at most ten, with picture, name, place and length. Fire TVs have no such row.
+- A press on one opens the client and plays it from there.
+- Everybody in the room can read that page, and so can other apps. So it only ever has titles of whoever used the client last, and nothing at all when they have a PIN, while the client asks who is watching at its start, and once they are signed out. What stood there goes at that very moment, not with the next look.
+- "Show on the TV's start page" in the profile switches it off, for each person of a TV by themselves.
+- It is right whenever somebody comes from the client to the start page. What was watched on another device gets there within a few hours, although nobody opens the client. Without the server, what stood there stays.
+- What somebody takes away on the start page stays away until they have watched it again. Nothing that is as it was is written again.
+- None of it makes the client start later, and nothing runs in between.
+
+**Check:** begin two films and an episode, and finish an episode of another series. Go to the start page: all four are there in the order they were watched, the last one as the next episode. Newer versions of Google's page have the row switched off at first, under "Customize your Home screen". Press one: it plays from where it was. Watch on elsewhere, and look again a few hours later. Take a film away there, leave the client again: it stays away. Watch some of it: it is back. Then look at the start page right after each of these: a PIN, a second person with "Ask who is watching at the start", signing out, and the switch in the profile. It has nothing of the client each time, and everything again once that is undone. Do it with a second app that shows the row, such as Free My TV.
+
+### HOM-2: a title by its address
+
+- Another app can have the client open any title, or go on playing it, by an address with the ID of the server and that of the title. [addresses.md](addresses.md) has it for each system.
+- Nobody gets past a PIN or the question who is watching by that. The title waits up to five minutes for whoever answers, and is then forgotten.
+- When nobody on the device is signed in to that server, the page says so. When only somebody else is, it asks whether they want to go on. When the title is gone, or whoever is there may not see it, both look alike.
+- An address that is not one of ours, or only half of one, is nothing.
+- The app that asked hears nothing of all this.
+
+**Check:** open a film by its address with the client closed, behind another app, and in front, with and without playing at once. Do it with a PIN, with two people who are asked, signed out, with the ID of a server that nobody here knows, and with a title that this person may not see.
+
 ## On a computer
 
 ### DSK-1: the window
