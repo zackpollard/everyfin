@@ -13,6 +13,7 @@ import '../shared/claiming_player.dart';
 import '../shared/device_sound.dart';
 import '../shared/disk_pictures.dart';
 import '../shared/host_controls.dart';
+import '../shared/host_links.dart';
 import '../shared/neighbour_search.dart';
 import '../shared/picture_memory.dart';
 import '../shared/playlist_relay.dart';
@@ -175,7 +176,7 @@ class TvosPlatform implements ClientPlatform {
   PictureChooser? get pictureChooser => null;
 
   @override
-  AppLinks? get links => null;
+  final AppLinks links = HostLinks();
 
   /// tvOS has its titles above the first row of apps only from a second program within the app.
   @override

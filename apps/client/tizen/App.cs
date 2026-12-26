@@ -9,6 +9,8 @@ namespace Runner
 {
     public class App : FlutterApplication
     {
+        private Links links;
+
         protected override void OnCreate()
         {
             base.OnCreate();
@@ -16,6 +18,14 @@ namespace Runner
             GeneratedPluginRegistrant.RegisterPlugins(this);
             NumberKeys.Grab(View);
             new MethodChannel("client/device").SetMethodCallHandler(Answer);
+            links = new Links();
+        }
+
+        /// <summary>At the start, and again whenever somebody has the TV open the app while it runs.</summary>
+        protected override void OnAppControlReceived(AppControlReceivedEventArgs e)
+        {
+            base.OnAppControlReceived(e);
+            links.Open(e.ReceivedAppControl);
         }
 
         private static async Task<object> Answer(MethodCall call)

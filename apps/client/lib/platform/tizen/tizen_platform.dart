@@ -16,6 +16,7 @@ import '../shared/playlist_relay.dart';
 import '../shared/video_hole.dart';
 import 'player_watch.dart';
 import 'tizen_capabilities.dart';
+import 'tizen_links.dart';
 import 'tizen_player.dart';
 import 'tv_apps.dart';
 import 'tv_facts.dart';
@@ -187,7 +188,7 @@ class TizenPlatform implements ClientPlatform {
   PictureChooser? get pictureChooser => null;
 
   @override
-  AppLinks? get links => null;
+  final AppLinks links = TizenLinks();
 
   @override
   StartPage? get startPage => null;

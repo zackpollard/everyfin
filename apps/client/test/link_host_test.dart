@@ -28,7 +28,7 @@ void main() {
     await ctx.openSettings('Display');
     expect(find.text(_sheet), findsNothing);
 
-    ctx.platform.links!.open!(_link(newRequest(ctx.door)));
+    ctx.platform.links.open!(_link(newRequest(ctx.door)));
     await ctx.settle();
     expect(find.text(_sheet), findsOneWidget);
 
@@ -39,11 +39,11 @@ void main() {
   });
 
   for (final (what, open) in [
-    ('that sheet', (GuestContext ctx) async => ctx.platform.links!.open!(_link(newRequest(ctx.door)))),
+    ('that sheet', (GuestContext ctx) async => ctx.platform.links.open!(_link(newRequest(ctx.door)))),
     (
       'a sheet that waits for a PIN',
       (GuestContext ctx) async {
-        ctx.platform.links!.open!(_link(newRequest(ctx.door)));
+        ctx.platform.links.open!(_link(newRequest(ctx.door)));
         await ctx.settle();
         await ctx.tap('Ben');
         expect(find.text('PIN for Ben'), findsOneWidget);
@@ -56,7 +56,7 @@ void main() {
       await ctx.settle();
 
       final request = newRequest(ctx.door, places: 2);
-      ctx.platform.links!.open!(_link(request));
+      ctx.platform.links.open!(_link(request));
       await ctx.settle();
       expect(find.text(_sheet), findsOneWidget);
       await ctx.tap('Sign in as Amy');
@@ -71,7 +71,7 @@ void main() {
   testWidgets('it waits until whoever is asked for their PIN has entered it', (tester) async {
     final ctx = await GuestContext.withGuests(tester, here: ['amy', 'ben'], withPin: {'amy'}, isAskedWho: true);
     expect(find.byType(PeopleScreen), findsOneWidget);
-    ctx.platform.links!.open!(_link(newRequest(ctx.door)));
+    ctx.platform.links.open!(_link(newRequest(ctx.door)));
     await ctx.settle();
     expect(find.text(_sheet), findsNothing);
 
@@ -86,7 +86,7 @@ void main() {
 
   testWidgets('it says so when nobody here is on that server', (tester) async {
     final ctx = await GuestContext.withGuests(tester);
-    ctx.platform.links!.open!('https://everyfin.org/in#https://films.example.org?code=482913&at=12345678');
+    ctx.platform.links.open!('https://everyfin.org/in#https://films.example.org?code=482913&at=12345678');
     await ctx.settle();
 
     expect(find.text('Nobody here is on that server'), findsOneWidget);
@@ -107,7 +107,7 @@ void main() {
 
   testWidgets('anything else that is opened is passed over', (tester) async {
     final ctx = await GuestContext.withGuests(tester);
-    ctx.platform.links!.open!('https://everyfin.org/in');
+    ctx.platform.links.open!('https://everyfin.org/in');
     await ctx.settle();
 
     expect(ctx.services.guestRequest.value, isNull);

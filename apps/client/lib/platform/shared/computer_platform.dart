@@ -10,6 +10,7 @@ import 'computer.dart';
 import 'computer_sleep.dart';
 import 'disk_pictures.dart';
 import 'host_controls.dart';
+import 'host_links.dart';
 import 'lan_cast_search.dart';
 import 'lan_discovery.dart';
 import 'mpv/mpv_player.dart';
@@ -132,7 +133,7 @@ abstract class ComputerPlatform implements ClientPlatform {
   PictureChooser? get pictureChooser => null;
 
   @override
-  AppLinks? get links => null;
+  final AppLinks links = HostLinks();
 
   @override
   StartPage? get startPage => null;

@@ -202,8 +202,9 @@ class _ClientAppState extends State<ClientApp> with WidgetsBindingObserver {
 
   Widget _navigate(Widget first) => FrontScreen(
     navigator: _navigator,
-    child: _withLinks(
-      KeyboardRoom(
+    child: LinkHost(
+      navigator: _navigator,
+      child: KeyboardRoom(
         child: PullBack(
           navigator: _navigator,
           child: Navigator(
@@ -219,9 +220,6 @@ class _ClientAppState extends State<ClientApp> with WidgetsBindingObserver {
       ),
     ),
   );
-
-  Widget _withLinks(Widget child) =>
-      _services.platform.links == null ? child : LinkHost(navigator: _navigator, child: child);
 }
 
 /// Every screen has a corner with who is watching, and the music that plays there or at its lower edge, except those that

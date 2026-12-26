@@ -62,7 +62,7 @@ class Services {
       _noteSecrets();
       _forgetServers();
     });
-    platform.links?.begin(_onLink);
+    platform.links.begin(_onLink);
     journal
       ..now = now
       ..hidden = _findSecrets;

@@ -14,6 +14,7 @@ import '../shared/disk_pictures.dart';
 import '../shared/file_store.dart';
 import '../shared/host_code_reader.dart';
 import '../shared/host_controls.dart';
+import '../shared/host_links.dart';
 import '../shared/host_network.dart';
 import '../shared/host_picture_chooser.dart';
 import '../shared/host_screen_care.dart';
@@ -181,9 +182,9 @@ class IosPlatform implements ClientPlatform {
   @override
   final PictureChooser pictureChooser = const HostPictureChooser(hidesApp: false);
 
-  /// Apple lets an address open an app only with a paid membership.
+  /// Only those of our own. Apple lets others, such as those of a page, open an app only with a paid membership.
   @override
-  AppLinks? get links => null;
+  final AppLinks links = HostLinks();
 
   @override
   StartPage? get startPage => null;

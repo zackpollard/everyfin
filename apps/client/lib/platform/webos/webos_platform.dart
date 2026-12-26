@@ -24,6 +24,7 @@ import 'tv_services.dart';
 import 'webos_apps.dart';
 import 'webos_capabilities.dart';
 import 'webos_facts.dart';
+import 'webos_links.dart';
 import 'webos_player.dart';
 import 'webos_report.dart';
 import 'webos_screen.dart';
@@ -195,7 +196,7 @@ class WebosPlatform implements ClientPlatform {
   PictureChooser? get pictureChooser => null;
 
   @override
-  AppLinks? get links => null;
+  final AppLinks links = WebosLinks();
 
   @override
   StartPage? get startPage => null;

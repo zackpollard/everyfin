@@ -50,7 +50,7 @@ Future<TestContext> _start(
 
 extension on TestContext {
   Future<void> open(String address) async {
-    platform.links!.open!(address);
+    platform.links.open!(address);
     await settle();
   }
 
@@ -182,7 +182,7 @@ void main() {
 
       hideApp(tester);
       await tester.pump(const Duration(hours: 9));
-      ctx.platform.links!.open!(_address('m1'));
+      ctx.platform.links.open!(_address('m1'));
       await tester.pump();
       showApp(tester);
       await ctx.settle();

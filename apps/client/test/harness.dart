@@ -906,7 +906,7 @@ class FakePlatform implements ClientPlatform, ServerDiscovery {
   FakePictureChooser? pictureChooser;
 
   @override
-  FakeLinks? links;
+  FakeLinks links = FakeLinks();
 
   /// Set before the start, or else the TV lets nobody put anything there.
   @override

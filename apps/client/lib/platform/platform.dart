@@ -493,8 +493,7 @@ abstract interface class ClientPlatform {
   /// has no room for it.
   PictureChooser? get pictureChooser;
 
-  /// Null where no other app opens anything in this one.
-  AppLinks? get links;
+  AppLinks get links;
 
   /// Null where the system has none, or lets no app put anything there.
   StartPage? get startPage;
