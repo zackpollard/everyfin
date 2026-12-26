@@ -239,7 +239,7 @@ class ErrorPanel extends StatelessWidget {
   final FocusNode? focusNode;
 
   @override
-  Widget build(BuildContext context) => InMiddle(
+  Widget build(BuildContext context) => InMiddle.scrolling(
     child: Padding(
       padding: Room.of(context).isAmple || Panel.isAside(context) ? EdgeInsets.zero : Room.marginsOf(context),
       child: Column(

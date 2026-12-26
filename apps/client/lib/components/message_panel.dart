@@ -20,7 +20,7 @@ class MessagePanel extends StatelessWidget {
   final bool isFocused;
 
   @override
-  Widget build(BuildContext context) => InMiddle(
+  Widget build(BuildContext context) => InMiddle.scrolling(
     child: Padding(
       padding: Room.marginsOf(context),
       child: Column(

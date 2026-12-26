@@ -265,6 +265,27 @@ void main() {
     await home.finish();
   });
 
+  for (final (name, phone) in [
+    ('a small phone on its side', const Size(640, 360)),
+    ('half a screen', const Size(360, 320)),
+  ]) {
+    testWidgets('all of it can be reached on $name with the largest texts', (tester) async {
+      const edges = EdgeInsets.only(bottom: 24);
+      for (final (have, last) in [
+        (['film1'], 'On this phone'),
+        (const <String>[], 'Try again'),
+      ]) {
+        final home = await openFilmsAway(tester, phone: phone, edges: edges, textScale: 2, have: have);
+        await home.ctx.fingers.pull(Offset(phone.width / 2, phone.height - 40), Offset(phone.width / 2, 40));
+        await home.ctx.settle();
+
+        final button = find.descendant(of: find.byType(ListFailure), matching: find.text(last)).hitTestable();
+        expect(tester.getRect(button).bottom, lessThanOrEqualTo(phone.height - edges.bottom));
+        await home.finish();
+      }
+    });
+  }
+
   testWidgets('someone who has nothing here is told as ever', (tester) async {
     final home = await startAway(tester, have: const []);
     await home.ctx.settle(const Duration(seconds: 3));

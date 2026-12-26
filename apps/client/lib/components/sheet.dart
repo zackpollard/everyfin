@@ -134,17 +134,35 @@ class SheetPage extends StatelessWidget {
 /// Stands in the middle of what is left for it. In a sheet it takes only what it needs, because that is as high as what
 /// is in it.
 class InMiddle extends StatelessWidget {
-  const InMiddle({super.key, required this.child});
+  const InMiddle({super.key, required this.child}) : _isScrolling = false;
+
+  /// The same for words with something to do about them. With large texts they can be more than a small page has room for,
+  /// and scroll there until the last of them is above the lower edge.
+  const InMiddle.scrolling({super.key, required this.child}) : _isScrolling = true;
 
   final Widget child;
+  final bool _isScrolling;
 
   @override
-  Widget build(BuildContext context) => _InSheet.of(context)
-      ? Padding(
-          padding: EdgeInsets.only(top: 24, bottom: 24 + WithinEdges.lowerOf(context)),
-          child: Center(heightFactor: 1, child: child),
-        )
-      : Center(child: child);
+  Widget build(BuildContext context) {
+    if (_InSheet.of(context)) {
+      return Padding(
+        padding: EdgeInsets.only(top: 24, bottom: 24 + WithinEdges.lowerOf(context)),
+        child: Center(heightFactor: 1, child: child),
+      );
+    }
+
+    return Center(
+      child: _isScrolling
+          ? SingleChildScrollView(
+              primary: false,
+              // On both sides, so that whatever has the room is in the middle of the page as ever.
+              padding: EdgeInsets.symmetric(vertical: WithinEdges.lowerOf(context)),
+              child: child,
+            )
+          : child,
+    );
+  }
 }
 
 class _InSheet extends InheritedWidget {
