@@ -267,6 +267,7 @@ class PersonPreferences {
       musicDownloadQuality = Setting.qualityOrAsk(store, '$accountId/music_download_quality'),
       customDownloadQuality = Setting.custom(store, '$accountId/custom_download_quality'),
       zoom = Setting.zoom(store, '$accountId/display_size'),
+      isOnStartPage = Setting.flag(store, '$accountId/start_page', initial: true),
       typeface = Setting.choice(store, '$accountId/typeface', Typeface.values, initial: Typeface.ordinary),
       hasClock = Setting.flag(store, '$accountId/clock_shown', initial: true),
       hasBackdrops = Setting.flag(store, '$accountId/backdrops', initial: true),
@@ -409,6 +410,10 @@ class PersonPreferences {
   /// How large everything is drawn where the screen is across the room, for people who sit far away or see less well.
   final Setting<int> zoom;
   final Setting<Typeface> typeface;
+
+  /// Whether what they go on watching stands on the start page of the TV, where others can read it. `StartRow` has more to say
+  /// about that.
+  final Setting<bool> isOnStartPage;
 
   /// Whether the time stands above the libraries.
   final Setting<bool> hasClock;

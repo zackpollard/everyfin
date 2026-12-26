@@ -252,6 +252,7 @@ void main() {
       'playback_info',
       'searches',
       'series_tracks',
+      'start_page',
       'suggestions', //
     };
     final store = _AskedStore();

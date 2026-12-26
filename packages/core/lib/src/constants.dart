@@ -76,6 +76,9 @@ const noSubtitles = -1;
 const shelfLimit = 20;
 const musicShelfLimit = 30;
 const nextUpLimit = 24;
+
+/// How many titles this app has at most on the start page of a TV, where other apps have theirs too.
+const startRowLimit = 10;
 const genreShelfLimit = 12;
 
 /// How many episodes a page shows under each other before the rest is asked for, and how few are not worth hiding.

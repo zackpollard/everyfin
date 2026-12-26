@@ -191,6 +191,13 @@ class AccountStore {
   /// Who used the app most recently, if they are still signed in. Else the only one there is.
   Account? get last => find(_lastId) ?? (all.value.length == 1 ? all.value.single : null);
 
+  /// Who used the app most recently, as long as anybody who opens it is taken for them: they have no PIN, and nobody is asked
+  /// who is watching. What they watch may be seen from outside of the app.
+  Account? get unguarded => switch (last) {
+    final Account last when !last.isSignedOut && last.pin == null && !_isOneOfSeveral => last,
+    _ => null,
+  };
+
   /// The way to the server of someone. Null when nobody here is signed in on it any more.
   KnownAddresses? addressesOf(String serverId) => _addresses[serverId];
 
