@@ -332,10 +332,11 @@ String describeChannelFilter(ChannelFilter filter) => switch (filter) {
   _ => t('channels_all'),
 };
 
-/// What stands where [filter] leaves no channels.
-String describeNoChannels(ChannelFilter filter) => switch (filter) {
+/// What stands where [filter] leaves no channels. A phone or a tablet keeps that choice, so there someone can come to an
+/// empty list long after choosing it.
+String describeNoChannels(BuildContext context, ChannelFilter filter) => switch (filter) {
   ChannelFilter.all => t('channels_none'),
-  ChannelFilter.favorites => t('favorites_hint'),
+  ChannelFilter.favorites when Hands.canTouch(context) => t('favorites_hint'),
   _ => t('list_no_match'),
 };
 

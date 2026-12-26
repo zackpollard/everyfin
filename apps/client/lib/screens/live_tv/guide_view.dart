@@ -803,7 +803,7 @@ class _GuideViewState extends State<GuideView> with TickerProviderStateMixin {
     }
 
     final filter = _guide.filter.value;
-    final message = describeNoChannels(filter);
+    final message = describeNoChannels(context, filter);
     return filter == ChannelFilter.all
         ? MessagePanel(message: message, icon: AppIcons.liveTv)
         : MessagePanel(message: message, action: t('channels_all'), isFocused: _hasFocus);

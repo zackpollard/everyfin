@@ -189,7 +189,7 @@ class ChannelListState extends State<ChannelList> {
 
     if (total == 0) {
       return QuietPanel(
-        message: describeNoChannels(_guide.filter.value),
+        message: describeNoChannels(context, _guide.filter.value),
         icon: AppIcons.liveTv,
         focusNode: widget.focusNode,
       );

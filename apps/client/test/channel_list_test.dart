@@ -190,6 +190,19 @@ void main() {
       });
     }
 
+    testWidgets('says what it always did on a TV and a computer', (tester) async {
+      for (final window in [null, const Size(1280, 800)]) {
+        final server = LiveTvServer(tester);
+        final ctx = await server.open(tab: LiveTvTab.channels, window: window);
+        ctx.server.answers['GET /LiveTv/Channels'] = newPage(const []);
+        ctx.session.guide.filter.value = ChannelFilter.favorites;
+        await ctx.settle();
+
+        expect(find.text(t('list_no_match')), findsOneWidget);
+        await ctx.finish();
+      }
+    });
+
     testWidgets('begins anew with the app on a TV', (tester) async {
       final ctx = await LiveTvServer(tester).open(tab: LiveTvTab.channels);
       await ctx.press([up, select, down, select]);
