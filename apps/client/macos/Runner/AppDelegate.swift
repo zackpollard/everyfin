@@ -50,6 +50,16 @@ final class AppDelegate: FlutterAppDelegate {
     return false
   }
 
+  /// Another app wants a title from this one. When that starts it, this comes before there is a window.
+  override func application(_ application: NSApplication, open urls: [URL]) {
+    if isQuitting {
+      isWantedAgain = true
+    } else {
+      Links.shared.hear(urls[0])
+      window?.bringBack()
+    }
+  }
+
   /// The window goes at once. Behind it the app stays for as long as it takes to tell the server where someone stopped,
   /// and the system ends it if it got stuck. Flutter's own way says no first and quits later, which would stop the Mac
   /// from logging out or shutting down.

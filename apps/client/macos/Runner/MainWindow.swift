@@ -47,6 +47,7 @@ final class MainWindow: NSWindow {
 
     RegisterGeneratedPlugins(registry: flutter)
     device = Device(messenger, window: self)
+    Links.shared.listen(to: messenger)
     parts = [
       FullScreen(messenger, window: self), MenuBar(messenger, window: self), SleepWatch(messenger),
       MediaControls(messenger), CastSearch(messenger),

@@ -25,6 +25,7 @@ final class AppController: UIViewController {
       Device(messenger, isComingBack: isComingBack), Kept(messenger), screened, Sound(messenger), controls, videos,
       Keyboard(messenger) { [weak self] in self?.view },
     ]
+    Links.shared.listen(to: messenger)
     #if DEVELOPMENT
       helpers.append(Development(messenger))
     #endif

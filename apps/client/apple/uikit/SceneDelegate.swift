@@ -18,6 +18,15 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     session.stateRestorationActivity = nil
     self.window = window
     window.makeKeyAndVisible()
+    hear(options.urlContexts)
+  }
+
+  func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) { hear(contexts) }
+
+  private func hear(_ contexts: Set<UIOpenURLContext>) {
+    if let address = contexts.first?.url {
+      Links.shared.hear(address)
+    }
   }
 
   /// Without this iOS stops the app about a second after it went out of sight, whatever is on its way then.

@@ -24,6 +24,7 @@ final class Program {
     screenCare = ScreenCare(messenger)
     helpers = [Device(messenger, isComingBack: isComingBack), Abilities(messenger), WayOut(messenger)]
     Titles.shared.listen(to: messenger)
+    Links.shared.listen(to: messenger)
     Self.current = self
   }
 
