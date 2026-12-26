@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:client/components/item_card.dart';
 import 'package:client/components/load_view.dart';
 import 'package:client/components/places_bar.dart';
 import 'package:client/components/row_list.dart';
@@ -222,6 +223,45 @@ void main() {
 
     await tap(home, find.descendant(of: list, matching: find.text('On this phone')));
     expect(find.byType(HereView), findsOneWidget);
+    await home.finish();
+  });
+
+  Future<DownloadsHome> openFilmsAway(
+    WidgetTester tester, {
+    Size phone = DownloadsHome.phone,
+    EdgeInsets edges = DownloadsHome.edges,
+    double textScale = 1,
+    List<String> have = const ['film1'],
+  }) async {
+    final home = DownloadsHome(tester)..have(have);
+    await home.ctx.start(phone: phone, edges: edges, textScale: textScale);
+    await home.ctx.settle();
+    home.ctx.server.isAway = true;
+    openItem(
+      tester.element(find.byType(HomeShell)),
+      const BaseItemDto({'Id': 'films', 'Name': 'Films', 'Type': 'CollectionFolder', 'CollectionType': 'movies'}),
+    );
+    await home.ctx.settle();
+    return home;
+  }
+
+  testWidgets('keys reach both, and the list when it is back', (tester) async {
+    final home = await openFilmsAway(tester);
+    await home.ctx.press([right, select]);
+    expect(find.byType(HereView), findsOneWidget);
+    await home.ctx.back();
+
+    home.ctx.server
+      ..isAway = false
+      ..answers['GET /Items'] = newPage([home.items['film0']!]);
+    await home.ctx.press([up, down, left]);
+    await home.ctx.press([select]);
+    await home.ctx.settle();
+    expect(find.byType(ListFailure), findsNothing);
+    expect(
+      tester.widgetList<ItemCard>(find.byType(ItemCard)).singleWhere((card) => card.isFocused).item.name,
+      'The Film0',
+    );
     await home.finish();
   });
 

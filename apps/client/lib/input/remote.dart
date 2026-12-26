@@ -179,6 +179,11 @@ class RemoteArea extends StatefulWidget {
   /// At a desk the dash is also the key for quieter, and no number begins with one.
   final bool canBeginWithDash;
 
+  /// Does what select does in the area around [context], for those who press on the screen.
+  static void select(BuildContext context) => context.findAncestorWidgetOfExactType<RemoteArea>()?.onPress(
+    const RemotePress(RemoteKey.select, isRepeat: false),
+  );
+
   @override
   State<RemoteArea> createState() => _RemoteAreaState();
 }

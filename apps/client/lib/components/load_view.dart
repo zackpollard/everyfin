@@ -7,6 +7,7 @@ import 'package:jellyfin_api/jellyfin_api.dart';
 import '../dev/timing.dart';
 import '../i18n.dart';
 import '../icons.dart';
+import '../input/remote.dart';
 import '../scope.dart';
 import '../screens/requests/request_texts.dart';
 import '../screens/downloads/here_view.dart';
@@ -275,13 +276,47 @@ class ListFailure extends StatelessWidget {
   final bool isFocused;
 
   @override
-  Widget build(BuildContext context) => MessagePanel(
-    icon: AppIcons.error,
-    message: describeError(failure),
-    action: t('try_again'),
-    other: failure is ServerUnreachable ? _wayHere(context) : null,
-    isFocused: isFocused,
-  );
+  Widget build(BuildContext context) => failure is ServerUnreachable && _wayHere(context) != null
+      ? _ListFailureWithWay(failure)
+      : MessagePanel(
+          icon: AppIcons.error,
+          message: describeError(failure),
+          action: t('try_again'),
+          isFocused: isFocused,
+        );
+}
+
+/// With several things to do, the keys go on among those as soon as they come to the list.
+class _ListFailureWithWay extends StatefulWidget {
+  const _ListFailureWithWay(this.failure);
+
+  final Object failure;
+
+  @override
+  State<_ListFailureWithWay> createState() => _ListFailureWithWayState();
+}
+
+class _ListFailureWithWayState extends State<_ListFailureWithWay> {
+  final _buttons = FocusNode();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The list has them back by itself when the buttons go.
+    if (Focus.of(context).hasFocus && !_buttons.hasFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _buttons.requestFocus() : null);
+    }
+  }
+
+  @override
+  void dispose() {
+    _buttons.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ErrorPanel.of(widget.failure, focusNode: _buttons, onRetry: () => RemoteArea.select(context));
 }
 
 /// What is on this device is worth a look while the server is out of reach. Null when there is nothing.
