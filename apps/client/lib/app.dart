@@ -28,8 +28,8 @@ import 'running.dart';
 import 'scope.dart';
 import 'screens/connect_screen.dart';
 import 'screens/exit_dialog.dart';
-import 'screens/guest_host.dart';
 import 'screens/home_shell.dart';
+import 'screens/link_host.dart';
 import 'screens/music/music_strip.dart';
 import 'screens/people_screen.dart';
 import 'screens/screen_corner.dart';
@@ -202,7 +202,7 @@ class _ClientAppState extends State<ClientApp> with WidgetsBindingObserver {
 
   Widget _navigate(Widget first) => FrontScreen(
     navigator: _navigator,
-    child: _withGuests(
+    child: _withLinks(
       KeyboardRoom(
         child: PullBack(
           navigator: _navigator,
@@ -220,8 +220,8 @@ class _ClientAppState extends State<ClientApp> with WidgetsBindingObserver {
     ),
   );
 
-  Widget _withGuests(Widget child) =>
-      _services.platform.links == null ? child : GuestHost(navigator: _navigator, child: child);
+  Widget _withLinks(Widget child) =>
+      _services.platform.links == null ? child : LinkHost(navigator: _navigator, child: child);
 }
 
 /// Every screen has a corner with who is watching, and the music that plays there or at its lower edge, except those that

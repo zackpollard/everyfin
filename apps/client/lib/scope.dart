@@ -16,6 +16,9 @@ import 'media_words.dart';
 import 'platform/platform.dart';
 import 'platform/screen_keeper.dart';
 
+/// A title that another app wants open, and when it said so.
+typedef TitleWish = ({TitleAddress address, DateTime at});
+
 /// What the whole app shares, whoever is signed in.
 class Services {
   Services({
@@ -59,7 +62,7 @@ class Services {
       _noteSecrets();
       _forgetServers();
     });
-    platform.links?.begin((address) => guestRequest.value = DeviceRequest.tryParse(address) ?? guestRequest.value);
+    platform.links?.begin(_onLink);
     journal
       ..now = now
       ..hidden = _findSecrets;
@@ -72,8 +75,11 @@ class Services {
   final Journal journal;
   final ApiTransport transport;
 
-  /// What another app has opened in this one, until somebody is asked about it. See [GuestHost].
+  /// What another app has opened in this one, until somebody is asked about it. See [LinkHost].
   final guestRequest = Observable<DeviceRequest?>(null);
+
+  /// The same for a title, until it opens.
+  final titleWish = Observable<TitleWish?>(null);
 
   /// For the service that gets what is missing, whose clock may be another one than the server's.
   final ApiTransport requestsTransport;
@@ -135,6 +141,16 @@ class Services {
   DateTime now() => clock.now();
 
   Duration get sinceLastPress => clock.steady - _lastPress;
+
+  void _onLink(String address) {
+    if (DeviceRequest.tryParse(address) case final DeviceRequest request) {
+      guestRequest.value = request;
+    } else if (TitleAddress.tryParse(address) case final TitleAddress title) {
+      titleWish.value = (address: title, at: clock.steadyNow());
+    } else {
+      logger.debug('Another app wants something that nothing here opens');
+    }
+  }
 
   /// The last press counts from now on, because it has just brought the app back or goes on still.
   void renewPress() => _lastPress = clock.steady;

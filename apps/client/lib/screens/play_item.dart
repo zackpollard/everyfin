@@ -41,7 +41,7 @@ Future<void> playItem(BuildContext context, BaseItemDto item) {
 bool playWithKey(BuildContext context, BaseItemDto item) {
   final Session(:isAnythingOn, :player, :watch, :devices) = SessionScope.of(context);
   if (!isAnythingOn) {
-    return _play(context, item);
+    return playAtOnce(context, item);
   }
 
   final channel = switch (devices.playing) {
@@ -55,10 +55,11 @@ bool playWithKey(BuildContext context, BaseItemDto item) {
 /// and across the room, where a remote presses the whole card.
 VoidCallback? pressToPlay(BuildContext context, BaseItemDto item) {
   final canPlay = canPlayItem(context, item) || isBroadcastOn(context, item);
-  return Hands.near(context) != null && canPlay ? () => _play(context, item) : null;
+  return Hands.near(context) != null && canPlay ? () => playAtOnce(context, item) : null;
 }
 
-bool _play(BuildContext context, BaseItemDto item) {
+/// Plays it, or opens it where it is read. Returns false when there is nothing to play, or not for this person.
+bool playAtOnce(BuildContext context, BaseItemDto item) {
   if (item.isOutside) {
     return playOutside(context, item);
   }
