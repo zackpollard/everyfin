@@ -198,6 +198,7 @@ export 'src/requests/standing.dart';
 export 'src/requests/title_cards.dart';
 export 'src/screensaver/idle_watch.dart';
 export 'src/screensaver/picture_show.dart';
+export 'src/start_page/title_address.dart';
 export 'src/sync_play/group_settings.dart';
 export 'src/sync_play/server_clock.dart';
 export 'src/sync_play/sync_play.dart';

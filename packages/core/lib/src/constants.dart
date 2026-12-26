@@ -39,6 +39,10 @@ const placesInCode = 6;
 /// and the folder `site` have the same address.
 const doorstepAddress = 'https://everyfin.org/in';
 
+/// What the address of a title begins with. Every system has to be told that such addresses are ours, each in a file of its
+/// own: AndroidManifest.xml, both Info.plist, everyfin.desktop.in and installer.iss.
+const titleScheme = 'everyfin';
+
 /// How long a device waits for more people once one was let in, unless the last one says that these are all.
 const moreGuestsLimit = Duration(seconds: 6);
 
