@@ -1436,12 +1436,12 @@ On phones, tablets and computers. A TV has none of it, and no setting for it.
 ### HOM-2: a title by its address
 
 - Another app can have the client open any title, or go on playing it, by an address with the ID of the server and that of the title. [addresses.md](addresses.md) has it for each system.
-- Nobody gets past a PIN or the question who is watching by that. The title waits up to five minutes for whoever answers, and is then forgotten.
+- Nobody gets past a PIN or the question who is watching by that. The title waits up to five minutes for whoever answers, and is then forgotten. Asking for one counts as a press on the remote: when that would ask for the PIN after a while in which nobody touched it, so does this.
 - When nobody on the device is signed in to that server, the page says so. When only somebody else is, it asks whether they want to go on. When the title is gone, or whoever is there may not see it, both look alike.
 - An address that is not one of ours, or only half of one, is nothing.
 - The app that asked hears nothing of all this.
 
-**Check:** open a film by its address with the client closed, behind another app, and in front, with and without playing at once. Do it with a PIN, with two people who are asked, signed out, with the ID of a server that nobody here knows, and with a title that this person may not see.
+**Check:** open a film by its address with the client closed, behind another app, and in front, with and without playing at once. Do it with a PIN, with two people who are asked, signed out, with the ID of a server that nobody here knows, and with a title that this person may not see. Do it with a PIN once more after the client stood there in sight for ten minutes with nobody touching it.
 
 ## On a computer
 

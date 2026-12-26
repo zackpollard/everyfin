@@ -195,6 +195,23 @@ void main() {
       await ctx.finish();
     });
 
+    testWidgets('so does someone whose app stood there in sight with nobody touching it', (tester) async {
+      final ctx = await _start(tester, people: [zed, amy]);
+      await ctx.press([select]);
+      await ctx.enterPin();
+      await ctx.settle(visitLimit + const Duration(minutes: 1));
+
+      await ctx.open(_address('m1'));
+      expect(find.byType(PeopleScreen).hitTestable(), findsOneWidget);
+      expect(ctx.played, isEmpty);
+
+      await ctx.press([select]);
+      await ctx.enterPin();
+      expect(ctx.services.accounts.active.value?.userName, 'Amy');
+      expect(ctx.played, hasLength(1));
+      await ctx.finish();
+    });
+
     testWidgets('it waits until somebody has said that they are watching', (tester) async {
       final ctx = await _start(tester, first: _address('m1'), people: [amy, zed], isAskingWho: true);
       expect(find.byType(PeopleScreen), findsOneWidget);

@@ -17,23 +17,31 @@ import 'play_item.dart';
 /// Opens the title that another app has asked for, for whoever is watching. While the app asks who that is, it waits for
 /// them. Where they are on another server than the title, it asks for somebody who is on that one.
 void openWishedTitle(BuildContext pages, TitleWish wish) {
-  final Services(:accounts, :clock, :titleWish) = ServicesScope.of(pages);
-  final serverId = wish.address.serverId;
-  final people = [...accounts.all.value.where((account) => account.serverId == serverId && !account.isSignedOut)];
+  final services = ServicesScope.of(pages);
+  final Services(:accounts, :clock, :titleWish) = services;
   if (clock.steadyNow().difference(wish.at) > titleWishLimit) {
     titleWish.value = null;
     return;
   }
 
+  // Whoever wants it has pressed something as well, only not here. After a while that may be anybody.
+  final session = SessionScope.maybeOf(pages);
+  services.noticePress(session);
+  if (session?.isOver ?? false) {
+    // Other pages come now, and with them another look at this.
+    return;
+  }
+
+  final serverId = wish.address.serverId;
+  final people = [...accounts.all.value.where((account) => account.serverId == serverId && !account.isSignedOut)];
   if (people.isEmpty) {
     titleWish.value = null;
     unawaited(tell(pages, title: t('guests_nobody'), detail: t('title_other_server')));
     return;
   }
 
-  final session = SessionScope.maybeOf(pages);
-  if (session == null || session.isOver) {
-    // Their pages come once it is said who they are, and with them another look at this.
+  if (session == null) {
+    // The same once it is said who they are.
     return;
   }
 
