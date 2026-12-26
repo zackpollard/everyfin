@@ -16,7 +16,8 @@ List<WatchedItem> keepWatching({
   required List<BaseItemDto> watched,
 }) {
   final seriesDates = {for (final episode in watched) ?episode.seriesId: episode.userData?.lastPlayedDate};
-  final longAgo = DateTime.utc(0);
+  // The first moment that a TV counts with as well, which gets these dates for its start page.
+  final longAgo = DateTime.utc(1970);
   final entries = <String, WatchedItem>{};
   for (final list in [started, nextUp]) {
     // Both lists come newest first, so one without a date is about as old as the one before it.

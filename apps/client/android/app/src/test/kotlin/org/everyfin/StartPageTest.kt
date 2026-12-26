@@ -60,6 +60,14 @@ class StartPageTest {
     }
 
     @Test
+    fun `so does what was watched at no known time, which stands there until then`() {
+        val undated = title("m1", watchedAt = 0)
+
+        assertEquals(listOf(undated), planStartPage(emptyList(), emptyMap(), listOf(undated)).add)
+        assertEquals(emptyList<StartTitle>(), planStartPage(emptyList(), mapOf("m1" to 0L), listOf(undated)).add)
+    }
+
+    @Test
     fun `it comes back once it was watched again`() {
         val again = title("m1", watchedAt = 200)
 

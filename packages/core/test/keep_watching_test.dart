@@ -90,5 +90,15 @@ void main() {
 
       expect(ids, ['a2', 'b2', 'film', 'c2']);
     });
+
+    test('has a date that any device can count with for what nobody knows the time of', () {
+      final titles = keepWatching(
+        started: [],
+        nextUp: [_new('a2', series: 'a')],
+        watched: [],
+      );
+
+      expect(titles.single.date.millisecondsSinceEpoch, 0);
+    });
   });
 }
