@@ -9,6 +9,7 @@
 #include "flutter/generated_plugin_registrant.h"
 #include "full_screen.h"
 #include "graphics.h"
+#include "links.h"
 #include "media_controls.h"
 #include "video_texture.h"
 #include "window_place.h"
@@ -30,6 +31,7 @@ struct App {
   std::unique_ptr<FullScreen> full_screen;
   std::unique_ptr<MediaControls> controls;
   std::unique_ptr<VideoTexture> video;
+  std::unique_ptr<Links> links;
   bool is_closing = false;
   bool is_wanted_again = false;
 };
@@ -88,6 +90,7 @@ void open_window(GtkApplication* application, App* app) {
   // GTK writes numbers the way the desktop does, and mpv does not start where that is with a comma.
   setlocale(LC_NUMERIC, "C");
   app->video = std::make_unique<VideoTexture>(view);
+  app->links = std::make_unique<Links>(view);
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
@@ -103,14 +106,25 @@ void on_activate(GtkApplication* application, gpointer data) {
   }
 }
 
+// The same with an address, see docs/addresses.md.
+void on_open(GtkApplication* application, GFile** addresses, gint, const gchar*, gpointer data) {
+  on_activate(application, data);
+  App* app = static_cast<App*>(data);
+  if (!app->is_closing) {
+    g_autofree gchar* address = g_file_get_uri(addresses[0]);
+    app->links->Open(address);
+  }
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
   // Desktops find the icon of a window by this name.
   g_set_prgname(APPLICATION_ID);
   App app;
-  GtkApplication* application = gtk_application_new(APPLICATION_ID, static_cast<GApplicationFlags>(0));
+  GtkApplication* application = gtk_application_new(APPLICATION_ID, G_APPLICATION_HANDLES_OPEN);
   g_signal_connect(application, "activate", G_CALLBACK(on_activate), &app);
+  g_signal_connect(application, "open", G_CALLBACK(on_open), &app);
   int status = g_application_run(G_APPLICATION(application), argc, argv);
   if (app.place != nullptr) {
     app.place->Save(app.full_screen->is_on());
@@ -121,7 +135,9 @@ int main(int argc, char** argv) {
   g_object_unref(application);
   if (app.is_wanted_again) {
     alarm(0);
-    execv("/proc/self/exe", argv);
+    // Without the address that this one was opened with.
+    char* anew[] = {argv[0], nullptr};
+    execv("/proc/self/exe", anew);
   }
 
   // Returning would take the graphics down while Flutter may still be drawing on a thread of its own.

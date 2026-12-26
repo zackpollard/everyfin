@@ -2,8 +2,9 @@
 Type=Application
 Name=@APPLICATION_NAME@
 Comment=Films, series, live TV and music from your Jellyfin server
-Exec=everyfin
+Exec=everyfin %u
 Icon=@APPLICATION_ID@
+MimeType=x-scheme-handler/everyfin;
 Categories=AudioVideo;Video;Player;TV;
 Keywords=Jellyfin;films;series;music;television;
 StartupNotify=true

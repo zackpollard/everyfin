@@ -21,6 +21,7 @@ add_executable(${BINARY_NAME}
   "device.cc"
   "full_screen.cc"
   "graphics.cc"
+  "links.cc"
   "media_controls.cc"
   "screen_keeper.cc"
   "video_texture.cc"
