@@ -23,16 +23,25 @@ fun hurry(list: String) = LONGEST_PIECE.find(list)?.let { longest ->
     list.replaceRange(longest.range, "$seconds")
 } ?: list
 
+private val CODECS = Regex("(?<=[:,])(SUPPLEMENTAL-)?CODECS=\"[^\"]*\",?")
+
+/**
+ * Leaves out what the server believes a video is made of. It looks at a channel once and keeps that, while broadcasters
+ * change their sound. Media3 believes the list more than the video, and drops AAC that the list does not name.
+ */
+fun withoutCodecs(list: String) = list.replace(CODECS, "")
+
 @OptIn(UnstableApi::class)
 class QuickLists : HlsPlaylistParserFactory {
     private val inner = DefaultHlsPlaylistParserFactory()
 
-    override fun createPlaylistParser() = hurried(inner.createPlaylistParser())
+    override fun createPlaylistParser() = changed(inner.createPlaylistParser()) { hurry(withoutCodecs(it)) }
 
     override fun createPlaylistParser(all: HlsMultivariantPlaylist, before: HlsMediaPlaylist?) =
-        hurried(inner.createPlaylistParser(all, before))
+        changed(inner.createPlaylistParser(all, before), ::hurry)
 
-    private fun hurried(parser: ParsingLoadable.Parser<HlsPlaylist>) = ParsingLoadable.Parser<HlsPlaylist> { uri, list ->
-        parser.parse(uri, hurry(list.bufferedReader().readText()).byteInputStream())
-    }
+    private fun changed(parser: ParsingLoadable.Parser<HlsPlaylist>, change: (String) -> String) =
+        ParsingLoadable.Parser<HlsPlaylist> { uri, list ->
+            parser.parse(uri, change(list.bufferedReader().readText()).byteInputStream())
+        }
 }

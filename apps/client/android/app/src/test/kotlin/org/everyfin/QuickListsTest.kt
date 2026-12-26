@@ -30,4 +30,18 @@ class QuickListsTest {
 
         assertEquals(list, hurry(list))
     }
+
+    @Test
+    fun `what the server believes a channel is made of is left out`() {
+        val list = "#EXTM3U\n" +
+            "#EXT-X-STREAM-INF:BANDWIDTH=1,VIDEO-RANGE=PQ,CODECS=\"hvc1.2.4.L153.B0,ec-3\",RESOLUTION=3840x2160\nmain.m3u8\n" +
+            "#EXT-X-STREAM-INF:SUPPLEMENTAL-CODECS=\"dvh1.08.06/db1p\",BANDWIDTH=2\nmain.m3u8\n"
+
+        assertEquals(
+            "#EXTM3U\n" +
+                "#EXT-X-STREAM-INF:BANDWIDTH=1,VIDEO-RANGE=PQ,RESOLUTION=3840x2160\nmain.m3u8\n" +
+                "#EXT-X-STREAM-INF:BANDWIDTH=2\nmain.m3u8\n",
+            withoutCodecs(list),
+        )
+    }
 }
